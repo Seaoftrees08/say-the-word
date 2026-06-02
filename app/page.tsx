@@ -101,8 +101,8 @@ export default function Home() {
         {/* ロゴ・タイトル */}
         <div className="flex flex-col items-center gap-3 mb-6">
           <div className="animate-float flex items-center gap-3">
-            <Swords className="w-10 h-10 text-red-400 opacity-80" />
-            <Sparkles className="w-6 h-6 text-indigo-400 opacity-60" />
+            <Swords suppressHydrationWarning className="w-10 h-10 text-red-400 opacity-80" />
+            <Sparkles suppressHydrationWarning className="w-6 h-6 text-indigo-400 opacity-60" />
           </div>
           <h1 className="home-title">Say the Word</h1>
           <p className="home-subtitle">
@@ -120,7 +120,7 @@ export default function Home() {
               className="btn-primary"
               id="btn-create-room"
             >
-              <Plus className="w-5 h-5" />
+              <Plus suppressHydrationWarning className="w-5 h-5" />
               ルームを作成
             </button>
             <button
@@ -128,7 +128,7 @@ export default function Home() {
               className="btn-secondary"
               id="btn-join-room"
             >
-              <LogIn className="w-5 h-5" />
+              <LogIn suppressHydrationWarning className="w-5 h-5" />
               ルームに参加
             </button>
 
@@ -136,15 +136,15 @@ export default function Home() {
 
             <div className="flex flex-col gap-2 text-xs text-zinc-500 leading-relaxed">
               <div className="flex items-start gap-2">
-                <Users className="w-4 h-4 mt-0.5 text-indigo-400 flex-shrink-0" />
+                <Users suppressHydrationWarning className="w-4 h-4 mt-0.5 text-indigo-400 flex-shrink-0" />
                 <span>3〜6人で協力して<strong className="text-zinc-400">「敵AI」</strong>に秘密の言葉を言わせよう</span>
               </div>
               <div className="flex items-start gap-2">
-                <Sparkles className="w-4 h-4 mt-0.5 text-amber-400 flex-shrink-0" />
+                <Sparkles suppressHydrationWarning className="w-4 h-4 mt-0.5 text-amber-400 flex-shrink-0" />
                 <span><strong className="text-zinc-400">「神AI」</strong>にヒントを聞いて、戦略を練ろう</span>
               </div>
               <div className="flex items-start gap-2">
-                <Swords className="w-4 h-4 mt-0.5 text-red-400 flex-shrink-0" />
+                <Swords suppressHydrationWarning className="w-4 h-4 mt-0.5 text-red-400 flex-shrink-0" />
                 <span>制限時間内にキラーワードを引き出せたら勝利！</span>
               </div>
             </div>
@@ -175,7 +175,7 @@ export default function Home() {
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  <Plus className="w-5 h-5" />
+                  <Plus suppressHydrationWarning className="w-5 h-5" />
                   ルームを作成
                 </>
               )}
@@ -225,7 +225,7 @@ export default function Home() {
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  <LogIn className="w-5 h-5" />
+                  <LogIn suppressHydrationWarning className="w-5 h-5" />
                   参加する
                 </>
               )}
