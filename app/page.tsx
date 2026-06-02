@@ -1,65 +1,247 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Plus,
+  LogIn,
+  Loader2,
+  Swords,
+  Sparkles,
+  Users,
+} from "lucide-react";
 
 export default function Home() {
+  const router = useRouter();
+  const [mode, setMode] = useState<"menu" | "create" | "join">("menu");
+  const [nickname, setNickname] = useState("");
+  const [roomCode, setRoomCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleCreateRoom = async () => {
+    if (!nickname.trim()) {
+      setError("ニックネームを入力してください");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hostNickname: nickname.trim() }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "ルーム作成に失敗しました");
+      }
+
+      const data = await res.json();
+      // プレイヤー情報をlocalStorageに保存
+      localStorage.setItem(
+        `player_${data.roomId}`,
+        JSON.stringify({
+          playerId: data.playerId,
+          nickname: nickname.trim(),
+        })
+      );
+      router.push(`/room/${data.roomId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "エラーが発生しました");
+      setLoading(false);
+    }
+  };
+
+  const handleJoinRoom = async () => {
+    if (!nickname.trim()) {
+      setError("ニックネームを入力してください");
+      return;
+    }
+    if (!roomCode.trim()) {
+      setError("ルームIDを入力してください");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`/api/rooms/${roomCode.trim().toUpperCase()}/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nickname: nickname.trim() }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "ルーム参加に失敗しました");
+      }
+
+      const data = await res.json();
+      const roomId = roomCode.trim().toUpperCase();
+      localStorage.setItem(
+        `player_${roomId}`,
+        JSON.stringify({
+          playerId: data.playerId,
+          nickname: nickname.trim(),
+        })
+      );
+      router.push(`/room/${roomId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "エラーが発生しました");
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="home-container" id="home-page">
+      <div className="home-card">
+        {/* ロゴ・タイトル */}
+        <div className="flex flex-col items-center gap-3 mb-6">
+          <div className="animate-float flex items-center gap-3">
+            <Swords className="w-10 h-10 text-red-400 opacity-80" />
+            <Sparkles className="w-6 h-6 text-indigo-400 opacity-60" />
+          </div>
+          <h1 className="home-title">Say the Word</h1>
+          <p className="home-subtitle">
+            仲間と協力して、AIに秘密の言葉を言わせよう。
+            <br />
+            Discord等で通話しながら遊んでね！
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {/* メニューモード */}
+        {mode === "menu" && (
+          <div className="flex flex-col gap-3 animate-slide-up">
+            <button
+              onClick={() => setMode("create")}
+              className="btn-primary"
+              id="btn-create-room"
+            >
+              <Plus className="w-5 h-5" />
+              ルームを作成
+            </button>
+            <button
+              onClick={() => setMode("join")}
+              className="btn-secondary"
+              id="btn-join-room"
+            >
+              <LogIn className="w-5 h-5" />
+              ルームに参加
+            </button>
+
+            <div className="home-divider">遊び方</div>
+
+            <div className="flex flex-col gap-2 text-xs text-zinc-500 leading-relaxed">
+              <div className="flex items-start gap-2">
+                <Users className="w-4 h-4 mt-0.5 text-indigo-400 flex-shrink-0" />
+                <span>3〜6人で協力して<strong className="text-zinc-400">「敵AI」</strong>に秘密の言葉を言わせよう</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Sparkles className="w-4 h-4 mt-0.5 text-amber-400 flex-shrink-0" />
+                <span><strong className="text-zinc-400">「神AI」</strong>にヒントを聞いて、戦略を練ろう</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Swords className="w-4 h-4 mt-0.5 text-red-400 flex-shrink-0" />
+                <span>制限時間内にキラーワードを引き出せたら勝利！</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ルーム作成モード */}
+        {mode === "create" && (
+          <div className="flex flex-col gap-3 animate-slide-up">
+            <input
+              type="text"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder="ニックネーム（12文字以内）"
+              maxLength={12}
+              className="input-field"
+              autoFocus
+              id="input-nickname-create"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            {error && <p className="text-red-400 text-xs">{error}</p>}
+            <button
+              onClick={handleCreateRoom}
+              disabled={loading || !nickname.trim()}
+              className="btn-primary"
+              id="btn-do-create"
+            >
+              {loading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  <Plus className="w-5 h-5" />
+                  ルームを作成
+                </>
+              )}
+            </button>
+            <button
+              onClick={() => {
+                setMode("menu");
+                setError(null);
+              }}
+              className="btn-secondary"
+            >
+              戻る
+            </button>
+          </div>
+        )}
+
+        {/* ルーム参加モード */}
+        {mode === "join" && (
+          <div className="flex flex-col gap-3 animate-slide-up">
+            <input
+              type="text"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder="ニックネーム（12文字以内）"
+              maxLength={12}
+              className="input-field"
+              autoFocus
+              id="input-nickname-join"
+            />
+            <input
+              type="text"
+              value={roomCode}
+              onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+              placeholder="ルームID（6文字）"
+              maxLength={6}
+              className="input-field font-mono text-center tracking-widest text-lg"
+              id="input-room-code"
+            />
+            {error && <p className="text-red-400 text-xs">{error}</p>}
+            <button
+              onClick={handleJoinRoom}
+              disabled={loading || !nickname.trim() || !roomCode.trim()}
+              className="btn-primary"
+              id="btn-do-join"
+            >
+              {loading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  <LogIn className="w-5 h-5" />
+                  参加する
+                </>
+              )}
+            </button>
+            <button
+              onClick={() => {
+                setMode("menu");
+                setError(null);
+              }}
+              className="btn-secondary"
+            >
+              戻る
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

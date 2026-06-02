@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Say the Word - AI説得協力ゲーム
 
-## Getting Started
+3〜6人のプレイヤーが協力して、敵AIに秘密の言葉（キラーワード）を言わせるリアルタイムブラウザゲームです。  
+Discord等で音声通話をしながら遊んでください！
 
-First, run the development server:
+## ゲーム内容
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **敵AI** を説得して「キラーワード」を言わせたら勝利
+- **神AI** にヒントを聞いて、チームで戦略を練ろう
+- 制限時間内にクリアできなければ敗北…
+- 残り1分で「ラストスパートヒント」が自動発動！
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 開発者へ
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 使用ライブラリ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **[Next.js](https://nextjs.org/) (App Router):** UIおよびアプリケーションフレームワーク。
+- **[TypeScript](https://www.typescriptlang.org/):** 静的型付けによりコードの堅牢性を確保。
+- **[Firebase (Firestore)](https://firebase.google.com/):** リアルタイムデータベース（ゲーム状態、メッセージの保存・同期用）。
+- **[Firebase Admin SDK](https://firebase.google.com/docs/admin/setup):** サーバーサイドのFirestore操作。
+- **[Google Cloud Vertex AI](https://cloud.google.com/vertex-ai):** Gemini 2.0 Flash-Lite を用いたAI応答生成。
+- **[Tailwind CSS](https://tailwindcss.com/):** UIのスタイリング用。
+- **[Lucide React](https://lucide.dev/):** UIアイコン用。
 
-## Learn More
+### セットアップ
 
-To learn more about Next.js, take a look at the following resources:
+1. リポジトリをクローン
+2. `npm install` で依存パッケージをインストール
+3. [Firebase セットアップガイド](./docs/firebase_setup.md) に従って `.env` を設定
+4. `npm run dev` で開発サーバーを起動
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 環境変数
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`.env` ファイルに以下の環境変数を設定してください。  
+詳細は [Firebase セットアップガイド](./docs/firebase_setup.md) を参照。
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| 変数名 | 説明 |
+|--------|------|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase API キー |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase Auth ドメイン |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase プロジェクトID |
+| `FIREBASE_PROJECT_ID` | Firebase プロジェクトID (サーバー用) |
+| `FIREBASE_CLIENT_EMAIL` | サービスアカウント メールアドレス |
+| `FIREBASE_PRIVATE_KEY` | サービスアカウント 秘密鍵 |
+| `GOOGLE_CLOUD_PROJECT` | GCP プロジェクトID |
+| `GOOGLE_CLOUD_LOCATION` | GCP リージョン (例: us-central1) |
