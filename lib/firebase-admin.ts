@@ -23,6 +23,6 @@ function getAdminApp() {
 }
 
 const adminApp = getAdminApp();
-const adminDb = getFirestore(adminApp);
+const adminDb = getFirestore(adminApp, "say-the-word");
 
 export { adminDb };

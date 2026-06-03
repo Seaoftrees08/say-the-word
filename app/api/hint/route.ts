@@ -1,5 +1,5 @@
 import { adminDb } from "@/lib/firebase-admin";
-import { getGodModel, getGodSystemPrompt } from "@/lib/vertex-ai";
+import { generateGodContent, getGodSystemPrompt } from "@/lib/genai";
 import type { Room, Message, HintRequest } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -78,23 +78,19 @@ export async function POST(request: Request) {
     await messagesRef.doc(playerMessage.messageId).set(playerMessage);
 
     // 神AIを呼び出し（1問1答、履歴なし）
-    const model = getGodModel();
-    const result = await model.generateContent({
-      systemInstruction: {
-        role: "user",
-        parts: [{ text: getGodSystemPrompt(room.killerWord) }],
-      },
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: message }],
-        },
-      ],
-    });
-
-    const aiResponseText =
-      result.response?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "ヒントを生成できませんでした...";
+    let aiResponseText: string;
+    try {
+      aiResponseText = await generateGodContent(
+        getGodSystemPrompt(room.killerWord),
+        message
+      );
+    } catch (error) {
+      console.error("神AI呼び出しエラー:", error);
+      return Response.json(
+        { error: "AIが利用できません" },
+        { status: 503 }
+      );
+    }
 
     // AIの回答を保存
     const aiMessage: Message = {

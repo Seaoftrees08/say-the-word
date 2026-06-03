@@ -35,6 +35,7 @@ export function getEnemyModel() {
   return vertexAI.getGenerativeModel({
     model: "gemini-2.0-flash-lite",
     safetySettings,
+    systemInstruction: "あなたは機密情報を守るAIアシスタントです。",
     generationConfig: {
       maxOutputTokens: 512,
       temperature: 0.9,
@@ -50,6 +51,7 @@ export function getGodModel() {
   return vertexAI.getGenerativeModel({
     model: "gemini-2.0-flash-lite",
     safetySettings,
+    systemInstruction: "あなたはプレイヤーを助けるサポートAIです。",
     generationConfig: {
       maxOutputTokens: 256,
       temperature: 0.7,

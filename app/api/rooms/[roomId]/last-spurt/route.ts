@@ -1,5 +1,5 @@
 import { adminDb } from "@/lib/firebase-admin";
-import { getGodModel, getLastSpurtPrompt } from "@/lib/vertex-ai";
+import { generateGodContent, getLastSpurtPrompt } from "@/lib/genai";
 import type { Room, Message } from "@/lib/types";
 
 export async function POST(
@@ -34,13 +34,19 @@ export async function POST(
     }
 
     // 神AIでラストスパートヒントを生成
-    const model = getGodModel();
-    const result = await model.generateContent(
-      getLastSpurtPrompt(room.killerWord)
-    );
-    const hintText =
-      result.response?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "最後のヒント: 答えに近づいています！";
+    let hintText: string;
+    try {
+      hintText = await generateGodContent(
+        "あなたはプレイヤーを助けるサポートAIです。",
+        getLastSpurtPrompt(room.killerWord)
+      );
+    } catch (error) {
+      console.error("ラストスパートヒント生成エラー:", error);
+      return Response.json(
+        { error: "AIが利用できません" },
+        { status: 503 }
+      );
+    }
 
     // システムメッセージとして保存
     const messagesRef = adminDb

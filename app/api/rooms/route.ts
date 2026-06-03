@@ -1,8 +1,5 @@
 import { adminDb } from "@/lib/firebase-admin";
-import {
-  getGodModel,
-  getKillerWordGenerationPrompt,
-} from "@/lib/vertex-ai";
+import { generateKillerWord } from "@/lib/genai";
 import type { Room, Player, CreateRoomRequest } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -17,13 +14,16 @@ export async function POST(request: Request) {
     }
 
     // キラーワードを生成
-    const model = getGodModel();
-    const result = await model.generateContent(
-      getKillerWordGenerationPrompt()
-    );
-    const killerWord =
-      result.response?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "ペンギン";
+    let killerWord: string;
+    try {
+      killerWord = await generateKillerWord();
+    } catch (error) {
+      console.error("キラーワード生成エラー:", error);
+      return Response.json(
+        { error: "AIが利用できません" },
+        { status: 503 }
+      );
+    }
 
     // ルームIDを生成（6桁の英数字）
     const roomId = generateRoomId();
@@ -54,6 +54,7 @@ export async function POST(request: Request) {
       lastSpurtHintSent: false,
       won: false,
       createdAt: Date.now(),
+      expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24時間後に自動削除
     };
 
     await adminDb.collection("rooms").doc(roomId).set(room);

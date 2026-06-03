@@ -38,6 +38,8 @@ export interface Room {
   won: boolean;
   /** 作成日時 */
   createdAt: number;
+  /** TTL（自動削除用有効期限） */
+  expireAt?: any;
 }
 
 // ============================================

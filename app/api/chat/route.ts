@@ -1,5 +1,5 @@
 import { adminDb } from "@/lib/firebase-admin";
-import { getEnemyModel, getEnemySystemPrompt } from "@/lib/vertex-ai";
+import { startEnemyChat, getEnemySystemPrompt } from "@/lib/genai";
 import type { Room, Message, ChatRequest } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       .map((doc) => doc.data() as Message)
       .reverse()
       .map((msg) => ({
-        role: msg.type === "player" ? "user" : "model",
+        role: (msg.type === "player" ? "user" : "model") as "user" | "model",
         parts: [
           {
             text:
@@ -83,21 +83,24 @@ export async function POST(request: Request) {
       }));
 
     // 敵AIを呼び出し
-    const model = getEnemyModel();
-    const chat = model.startChat({
-      history: conversationHistory.slice(0, -1), // 最後のメッセージは sendMessage で送る
-      systemInstruction: {
-        role: "user",
-        parts: [{ text: getEnemySystemPrompt(room.killerWord) }],
-      },
-    });
+    let aiResponseText: string;
+    try {
+      const chat = startEnemyChat(
+        getEnemySystemPrompt(room.killerWord),
+        conversationHistory.slice(0, -1) // 最後のメッセージは sendMessage で送る
+      );
 
-    const result = await chat.sendMessage([
-      { text: `[${playerName}]: ${message}` },
-    ]);
-    const aiResponseText =
-      result.response?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "...";
+      const result = await chat.sendMessage({
+        message: `[${playerName}]: ${message}`,
+      });
+      aiResponseText = result.text?.trim() || "...";
+    } catch (error) {
+      console.error("敵AI呼び出しエラー:", error);
+      return Response.json(
+        { error: "AIが利用できません" },
+        { status: 503 }
+      );
+    }
 
     // AIの回答を保存
     const aiMessage: Message = {
