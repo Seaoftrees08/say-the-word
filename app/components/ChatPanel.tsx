@@ -78,13 +78,12 @@ export default function ChatPanel({
         {messages.map((msg) => (
           <div
             key={msg.messageId}
-            className={`chat-bubble ${
-              msg.type === "player"
+            className={`chat-bubble ${msg.type === "player"
                 ? "chat-bubble-player"
                 : msg.type === "system"
                   ? "chat-bubble-system"
                   : "chat-bubble-ai"
-            }`}
+              }`}
           >
             {msg.type === "system" ? (
               <div
@@ -105,19 +104,18 @@ export default function ChatPanel({
                   {msg.senderName}
                 </span>
                 <div
-                  className={`bubble-content px-4 py-2.5 rounded-2xl max-w-[85%] text-sm leading-relaxed ${
-                    msg.type === "player"
+                  className={`bubble-content px-4 py-2.5 rounded-2xl max-w-[85%] text-sm leading-relaxed ${msg.type === "player"
                       ? "bg-zinc-700/80 text-zinc-100"
                       : ""
-                  }`}
+                    }`}
                   style={
                     msg.type === "ai"
                       ? {
-                          background: `linear-gradient(135deg, ${accentColor}33, ${accentColor}18)`,
-                          border: `1px solid ${accentColor}44`,
-                          boxShadow: `0 0 20px ${accentGlow}`,
-                          color: "#e4e4e7",
-                        }
+                        background: `linear-gradient(135deg, ${accentColor}33, ${accentColor}18)`,
+                        border: `1px solid ${accentColor}44`,
+                        boxShadow: `0 0 20px ${accentGlow}`,
+                        color: "#e4e4e7",
+                      }
                       : undefined
                   }
                 >
@@ -154,9 +152,9 @@ export default function ChatPanel({
             style={
               input.trim() && !sending && !disabled
                 ? {
-                    background: accentColor,
-                    boxShadow: `0 0 16px ${accentGlow}`,
-                  }
+                  background: accentColor,
+                  boxShadow: `0 0 16px ${accentGlow}`,
+                }
                 : undefined
             }
           >

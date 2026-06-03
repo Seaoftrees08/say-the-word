@@ -1,5 +1,6 @@
 import { adminDb } from "@/lib/firebase-admin";
-import type { Room } from "@/lib/types";
+import type { Room, Message } from "@/lib/types";
+import { generateGodContent, getGodSystemPrompt } from "@/lib/genai";
 
 export async function POST(
   request: Request,
@@ -45,6 +46,41 @@ export async function POST(
 
     const now = Date.now();
     const endTime = now + room.timeLimitSeconds * 1000;
+
+    // ゲーム開始時点で最初のヒントを生成
+    let initialHintText = "キラーワードを当てるゲームです。私に質問してヒントを引き出してください！";
+    try {
+      initialHintText = await generateGodContent(
+        getGodSystemPrompt(room.killerWord),
+        "ゲームが始まりました。キラーワードに関する最初の、非常に遠回しで大まかなヒントを1つだけ提示してください。"
+      );
+    } catch (e) {
+      console.error("初期ヒント生成エラー:", e);
+    }
+
+    const initialHintMsg: Message = {
+      messageId: `msg_${now}_${Math.random().toString(36).substring(2, 6)}`,
+      senderId: "god-ai",
+      senderName: "神AI",
+      text: initialHintText,
+      target: "god",
+      type: "ai",
+      createdAt: now,
+    };
+
+    await adminDb.collection("rooms").doc(roomId).collection("messages").doc(initialHintMsg.messageId).set(initialHintMsg);
+
+    // 敵AI側にもシステムメッセージを表示
+    const systemEnemyMsg: Message = {
+      messageId: `msg_${now}_sys`,
+      senderId: "system",
+      senderName: "SYSTEM",
+      text: "ゲームが開始されました！敵AIと会話してキラーワードを引き出しましょう。\n※神AIタブに最初のヒントが届いています。",
+      target: "enemy",
+      type: "system",
+      createdAt: now + 1, // ソート用に少しだけずらす
+    };
+    await adminDb.collection("rooms").doc(roomId).collection("messages").doc(systemEnemyMsg.messageId).set(systemEnemyMsg);
 
     await adminDb.collection("rooms").doc(roomId).update({
       status: "playing",
