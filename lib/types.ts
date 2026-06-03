@@ -1,7 +1,7 @@
 // ============================================
 // ルーム (rooms コレクション)
 // ============================================
-export type Difficulty = "easy" | "normal" | "hard" | "expert";
+export type Difficulty = "easy" | "normal" | "hard" | "expert" | "ultimate";
 
 export interface RoomSettings {
   /** 初期ヒント回数 */

@@ -202,14 +202,17 @@ export function getKillerWordGenerationPrompt(difficulty: Difficulty = "normal")
       difficultyInstruction = "- 小学生でも知っているレベルの、非常に簡単で身近な単語にしてください。";
       break;
     case "hard":
-      difficultyInstruction = "- 高校レベルで知っている単語、あるいは少し難しめの単語にしてください。";
+      difficultyInstruction = "- 高校レベルで知っている単語、高校生で習う単語にしてください。ただし一般的な中学生までは知らないような単語でお願いします。";
       break;
     case "expert":
-      difficultyInstruction = "- 大学生や専門家が知っている、日常ではあまり聞かない単語にしてください。ただし、よく調べれば聞いたことはあるレベルの単語にしてください。";
+      difficultyInstruction = "- 大学生や専門家なら知っているが、一般人が日常ではあまり聞かない単語にしてください。";
+      break;
+    case "ultimate":
+      difficultyInstruction = "- 一般人が「そんな言葉知らない」「聞いたこともない」と言うような、極めてマニアックで難解な専門用語や概念にしてください。";
       break;
     case "normal":
     default:
-      difficultyInstruction = "- 義務教育レベルの単語で、標準的な単語にしてください。";
+      difficultyInstruction = "- 義務教育レベルの単語で、標準的な単語にしてください。ただし一般的な小学生までは知らないような単語でお願いします。";
       break;
   }
 

@@ -54,7 +54,7 @@ export default function RoomPage({
   const [settingM, setSettingM] = useState(60);
   const [settingO, setSettingO] = useState(3);
   const [settingUnlimited, setSettingUnlimited] = useState(false);
-  const [settingDifficulty, setSettingDifficulty] = useState<"easy" | "normal" | "hard" | "expert">("normal");
+  const [settingDifficulty, setSettingDifficulty] = useState<"easy" | "normal" | "hard" | "expert" | "ultimate">("normal");
   const [isUnlimitedMode, setIsUnlimitedMode] = useState(false);
 
   // localStorageからプレイヤー情報取得
@@ -427,6 +427,7 @@ export default function RoomPage({
                   <option value="normal">Normal (義務教育レベル)</option>
                   <option value="hard">Hard (高校レベル)</option>
                   <option value="expert">Expert (大学生・専門家レベル)</option>
+                  <option value="ultimate">Ultimate (一般人が知らないレベル)</option>
                 </select>
               </div>
               <div className="setting-item flex items-center justify-between" style={{ gridColumn: "1 / -1", flexDirection: "row" }}>
