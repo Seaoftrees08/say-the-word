@@ -22,7 +22,22 @@ function getAdminApp() {
   });
 }
 
-const adminApp = getAdminApp();
-const adminDb = getFirestore(adminApp, "say-the-word");
+let _adminDb: FirebaseFirestore.Firestore;
+export function getAdminDb() {
+  if (!_adminDb) {
+    const adminApp = getAdminApp();
+    _adminDb = getFirestore(adminApp, "say-the-word");
+  }
+  return _adminDb;
+}
 
-export { adminDb };
+export const adminDb = new Proxy({} as FirebaseFirestore.Firestore, {
+  get(target, prop) {
+    const db = getAdminDb();
+    const value = (db as any)[prop];
+    if (typeof value === "function") {
+      return value.bind(db);
+    }
+    return value;
+  }
+});
