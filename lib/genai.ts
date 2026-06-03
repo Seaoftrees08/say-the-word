@@ -197,22 +197,41 @@ export function getLastSpurtPrompt(killerWord: string): string {
  */
 export function getKillerWordGenerationPrompt(difficulty: Difficulty = "normal"): string {
   let difficultyInstruction = "";
+  let exampleWord = "";
+  let exampleArray = "";
+  let negativeConstraint = "";
+
   switch (difficulty) {
     case "easy":
-      difficultyInstruction = "- 小学生でも知っているレベルの、非常に簡単で身近な単語にしてください。";
+      difficultyInstruction = "- 大半の小学生が知っているレベルの、非常に簡単で身近な単語にしてください。";
+      exampleWord = "りんご";
+      exampleArray = '["りんご", "リンゴ", "林檎", "apple"]';
+      negativeConstraint = "";
       break;
     case "hard":
-      difficultyInstruction = "- 高校レベルで知っている単語、高校生で習う単語にしてください。ただし一般的な中学生までは知らないような単語でお願いします。";
+      difficultyInstruction = "- 大半の高校生が知っているレベルの、高校生で習う単語にしてください。小学生に答えられる単語を出力してはいけません。";
+      exampleWord = "ベクトル";
+      exampleArray = '["ベクトル", "Vector"]';
+      negativeConstraint = "※「太陽」「月」「犬」「無理数」「光合成」などの中学生でも知っているような簡単すぎる単語は、指定された難易度を満たさないため絶対に出力しないでください。";
       break;
     case "expert":
-      difficultyInstruction = "- 大学生や専門家なら知っているが、一般人が日常ではあまり聞かない単語にしてください。";
+      difficultyInstruction = "- 大学生や専門家なら知っているが、一般人が日常ではあまり知らない単語にしてください。大半の高校生は知らないような単語でお願いします。";
+      exampleWord = "シュレーディンガー方程式";
+      exampleArray = '["シュレーディンガー方程式", "しゅれでぃんがーほうていしき", "しゅれでぃんがー方程式"]';
+      negativeConstraint = "※「太陽」「月」「犬」「水」「車」などの簡単すぎる単語や、高校生までで習う一般的な単語は絶対に出力しないでください。";
       break;
     case "ultimate":
       difficultyInstruction = "- 一般人が「そんな言葉知らない」「聞いたこともない」と言うような、極めてマニアックで難解な専門用語や概念にしてください。";
+      exampleWord = "アダムストークス";
+      exampleArray = '["アダムス・ストークス症候群", "アダムス・ストークス", "アダムストークス"]';
+      negativeConstraint = "※「太陽」「月」などの簡単な単語や、ニュース等で頻出する一般的な単語は絶対に出力しないでください。";
       break;
     case "normal":
     default:
-      difficultyInstruction = "- 義務教育レベルの単語で、標準的な単語にしてください。ただし一般的な小学生までは知らないような単語でお願いします。";
+      difficultyInstruction = "- 義務教育レベルの単語で、標準的な単語にしてください。10歳未満が答えられる単語を出力してはいけません。";
+      exampleWord = "拳銃";
+      exampleArray = '["拳銃", "けんじゅう", "けんじゅう"]';
+      negativeConstraint = "※「太陽」「月」「犬」「水」のような、極端に簡単すぎる単語は避けてください。";
       break;
   }
 
@@ -222,7 +241,9 @@ export function getKillerWordGenerationPrompt(difficulty: Difficulty = "normal")
 - 日本語の一般的な名詞を1つだけ出力してください。
 - 会話の中で自然に引き出せるような言葉にしてください。
 ${difficultyInstruction}
+${negativeConstraint}
+- 毎回同じ単語にならないよう、多様なジャンルからランダムに選んでください。
 - 出力は必ずJSON形式とし、以下のプロパティを含めてください。
-  - word: キラーワード（例: "月"）
-  - acceptedWords: 正解として認める表記ゆれやひらがな・カタカナ、英語の小文字・大文字の違いなどの配列。word自身も含めてください。（例: ["つき", "ツキ", "月", "moon"]）`;
+  - word: キラーワード（例: "${exampleWord}"）※この例はそのまま出力せず、独自の単語を考えてください。
+  - acceptedWords: 正解として認める表記ゆれやひらがな・カタカナ、英語の小文字・大文字の違いなどの配列。word自身も含めてください。（例: ${exampleArray}）`;
 }
