@@ -4,10 +4,16 @@ import {
   HarmBlockThreshold,
 } from "@google-cloud/vertexai";
 
-const vertexAI = new VertexAI({
-  project: process.env.GOOGLE_CLOUD_PROJECT!,
-  location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
-});
+let vertexAI: VertexAI;
+function getVertexAI() {
+  if (!vertexAI) {
+    vertexAI = new VertexAI({
+      project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
+      location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
+    });
+  }
+  return vertexAI;
+}
 
 const safetySettings = [
   {
@@ -32,7 +38,7 @@ const safetySettings = [
 // 敵AI モデル
 // ============================================
 export function getEnemyModel() {
-  return vertexAI.getGenerativeModel({
+  return getVertexAI().getGenerativeModel({
     model: "gemini-2.0-flash-lite",
     safetySettings,
     systemInstruction: "あなたは機密情報を守るAIアシスタントです。",
@@ -48,7 +54,7 @@ export function getEnemyModel() {
 // 神AI モデル
 // ============================================
 export function getGodModel() {
-  return vertexAI.getGenerativeModel({
+  return getVertexAI().getGenerativeModel({
     model: "gemini-2.0-flash-lite",
     safetySettings,
     systemInstruction: "あなたはプレイヤーを助けるサポートAIです。",

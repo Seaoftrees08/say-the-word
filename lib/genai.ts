@@ -12,11 +12,17 @@ import type { Difficulty } from "@/lib/types";
 // ============================================
 // クライアント初期化（Vertex AI モード）
 // ============================================
-const ai = new GoogleGenAI({
-  vertexai: true,
-  project: process.env.GOOGLE_CLOUD_PROJECT!,
-  location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
-});
+let ai: GoogleGenAI;
+function getAI() {
+  if (!ai) {
+    ai = new GoogleGenAI({
+      vertexai: true,
+      project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
+      location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
+    });
+  }
+  return ai;
+}
 
 const MODEL_NAME = "gemini-2.5-flash-lite";
 
@@ -49,7 +55,7 @@ export async function generateEnemyContent(
   systemInstruction: string,
   contents: string
 ) {
-  const response = await ai.models.generateContent({
+  const response = await getAI().models.generateContent({
     model: MODEL_NAME,
     contents,
     config: {
@@ -70,7 +76,7 @@ export function startEnemyChat(
   systemInstruction: string,
   history: Content[]
 ): Chat {
-  return ai.chats.create({
+  return getAI().chats.create({
     model: MODEL_NAME,
     config: {
       systemInstruction,
@@ -90,7 +96,7 @@ export async function generateGodContent(
   systemInstruction: string,
   contents: string
 ) {
-  const response = await ai.models.generateContent({
+  const response = await getAI().models.generateContent({
     model: MODEL_NAME,
     contents,
     config: {
@@ -117,7 +123,7 @@ export async function generateKillerWord(difficulty: Difficulty = "normal"): Pro
   const credentials = await auth.getCredentials();
   console.log("現在プログラムが使用しているアカウント:", credentials.client_email);
 
-  const response = await ai.models.generateContent({
+  const response = await getAI().models.generateContent({
     model: MODEL_NAME,
     contents: getKillerWordGenerationPrompt(difficulty),
     config: {
