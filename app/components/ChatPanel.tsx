@@ -29,10 +29,21 @@ export default function ChatPanel({
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isScrolledToBottomRef = useRef(true);
+
+  const handleScroll = () => {
+    if (!scrollContainerRef.current) return;
+    const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
+    // 下から50px以内なら一番下とみなす
+    isScrolledToBottomRef.current = scrollHeight - scrollTop - clientHeight < 50;
+  };
 
   // 新規メッセージで自動スクロール
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (isScrolledToBottomRef.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [messages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,6 +53,12 @@ export default function ChatPanel({
     const msg = input.trim();
     setInput("");
     setSending(true);
+
+    // ユーザー自身が送信したときは強制的に一番下へスクロールする
+    isScrolledToBottomRef.current = true;
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 10);
 
     try {
       await onSendMessage(msg);
@@ -69,7 +86,11 @@ export default function ChatPanel({
       </div>
 
       {/* メッセージエリア */}
-      <div className="chat-messages flex-1 overflow-y-auto px-4 py-3 space-y-3">
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="chat-messages flex-1 overflow-y-auto px-4 py-3 space-y-3"
+      >
         {messages.length === 0 && (
           <div className="text-center text-zinc-500 text-sm py-8">
             まだメッセージがありません
@@ -79,10 +100,10 @@ export default function ChatPanel({
           <div
             key={msg.messageId}
             className={`chat-bubble ${msg.type === "player"
-                ? "chat-bubble-player"
-                : msg.type === "system"
-                  ? "chat-bubble-system"
-                  : "chat-bubble-ai"
+              ? "chat-bubble-player"
+              : msg.type === "system"
+                ? "chat-bubble-system"
+                : "chat-bubble-ai"
               }`}
           >
             {msg.type === "system" ? (
@@ -105,8 +126,8 @@ export default function ChatPanel({
                 </span>
                 <div
                   className={`bubble-content px-4 py-2.5 rounded-2xl max-w-[85%] text-sm leading-relaxed ${msg.type === "player"
-                      ? "bg-zinc-700/80 text-zinc-100"
-                      : ""
+                    ? "bg-zinc-700/80 text-zinc-100"
+                    : ""
                     }`}
                   style={
                     msg.type === "ai"
