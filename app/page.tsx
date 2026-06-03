@@ -174,11 +174,9 @@ export default function Home() {
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <>
-                  <Plus suppressHydrationWarning className="w-5 h-5" />
-                  ルームを作成
-                </>
+                <Plus suppressHydrationWarning className="w-5 h-5" />
               )}
+              ルームを作成
             </button>
             <button
               onClick={() => {
@@ -224,11 +222,9 @@ export default function Home() {
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <>
-                  <LogIn suppressHydrationWarning className="w-5 h-5" />
-                  参加する
-                </>
+                <LogIn suppressHydrationWarning className="w-5 h-5" />
               )}
+              参加する
             </button>
             <button
               onClick={() => {
