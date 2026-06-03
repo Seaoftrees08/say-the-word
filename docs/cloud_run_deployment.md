@@ -15,6 +15,7 @@ GCP コンソール（[Google Cloud Console](https://console.cloud.google.com/)�
 1. **Cloud Run API**
 2. **Cloud Build API**
 3. **Artifact Registry API** (コンテナイメージの保存先として推奨)
+4. **Vertex AI API** (AI機能の利用に必須)
 
 ### 2.2 Artifact Registry リポジトリの作成
 Cloud Build でビルドしたコンテナイメージを保存するためのリポジトリを作成します。
@@ -103,7 +104,7 @@ options:
      **値:** `.env` の `NEXT_PUBLIC_FIREBASE_PROJECT_ID` の値
 4. 「作成」（または「保存」）をクリックしてトリガーの設定を完了します。
 
-## 5. サービスアカウントの権限設定
+## 5. サービスアカウントの権限設定（Cloud Build用）
 Cloud Build が Cloud Run へのデプロイを行えるようにするため、Cloud Build のサービスアカウントに IAM 権限を付与します。
 
 1. GCP コンソールの「IAM と管理」>「IAM」に移動します。
@@ -114,7 +115,19 @@ Cloud Build が Cloud Run へのデプロイを行えるようにするため、
    - **Artifact Registry 書き込み** (`roles/artifactregistry.writer`)
    - **ログ書き込み** (`roles/logging.logWriter`) ※Cloud Build の実行ログを出力するために必要です
 
-## 6. Cloud Run の環境変数とアクセス権限の設定
+## 6. サービスアカウントの権限設定（Cloud Run / Vertex AI用）
+Cloud Run 上で動くアプリケーションが Vertex AI を利用してキラーワードやヒントを生成できるようにするため、Cloud Run の実行サービスアカウントに権限を付与します。
+
+1. GCP コンソールの「IAM と管理」>「IAM」に移動します。
+2. Cloud Run が使用しているサービスアカウント（デフォルトでは `[PROJECT_NUMBER]-compute@developer.gserviceaccount.com`）の「プリンシパルを編集」をクリックします。
+3. ロールの選択画面で、検索バーに直接 **`roles/aiplatform.user`** と入力して検索します。
+   （※現在のGCPの表示名では「Vertex AI ユーザー」や「Agent Platform User」などと表示される場合がありますが、IDが `roles/aiplatform.user` のものを選択してください）
+   
+> [!NOTE]
+> `roles/aiplatform.user` が検索しても出てこない場合は、対象のGoogle Cloudプロジェクトで **「Vertex AI API」が有効化されていない** ことが原因です。
+> GCPコンソールの検索バーで「Vertex AI API」と検索し、「有効にする」をクリックしてから再度お試しください。
+
+## 7. Cloud Run の環境変数とアクセス権限の設定
 
 Cloud Build によって初回デプロイが完了した時点では、Cloud Run 側に必要な環境変数が設定されておらず、またパブリックアクセス（未認証の呼び出し）も許可されていない場合があります。
 
@@ -131,7 +144,6 @@ Cloud Build によって初回デプロイが完了した時点では、Cloud Ru
    - `FIREBASE_PROJECT_ID`
    - `FIREBASE_CLIENT_EMAIL`
    - `FIREBASE_PRIVATE_KEY` （※改行 `\n` がそのまま1行の文字列として入るようにコピペしてください）
-   - `GEMINI_API_KEY`
    - `GOOGLE_CLOUD_PROJECT`
    - `GOOGLE_CLOUD_LOCATION`
 5. すべて入力したら、画面下部の **「デプロイ」** をクリックします。

@@ -1,4 +1,3 @@
-import { GoogleAuth } from "google-auth-library";
 import {
   GoogleGenAI,
   HarmCategory,
@@ -15,15 +14,11 @@ import type { Difficulty } from "@/lib/types";
 let ai: GoogleGenAI;
 function getAI() {
   if (!ai) {
-    if (process.env.GEMINI_API_KEY) {
-      ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    } else {
-      ai = new GoogleGenAI({
-        vertexai: true,
-        project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
-        location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
-      });
-    }
+    ai = new GoogleGenAI({
+      vertexai: true,
+      project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
+      location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
+    });
   }
   return ai;
 }

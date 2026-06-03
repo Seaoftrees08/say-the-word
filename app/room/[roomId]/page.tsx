@@ -171,7 +171,7 @@ export default function RoomPage({
 
       if (!res.ok) {
         const data = await res.json();
-        alert(data.error || "ゲーム開始に失敗しました");
+        alert((data.error || "ゲーム開始に失敗しました") + (data.details ? `\n詳細: ${data.details}` : ""));
       }
     } catch (err) {
       console.error(err);
