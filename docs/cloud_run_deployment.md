@@ -90,12 +90,17 @@ options:
 **設定手順:**
 1. GCP コンソールの「Cloud Build」>「トリガー」に移動し、トリガーを作成（または既存トリガーの編集画面を）開きます。
 2. 画面下部にある **「詳細」** セクションを展開し、**「置換変数」** の項目を見つけます。
-3. 「変数を追加」をクリックし、以下の変数と値を設定します：
-   - **変数 1:** `_REPO_NAME`  
-     **値 1:** 手順 2.2 で作成した Artifact Registry のリポジトリ名（例: `say-the-word` ※必ず手順2.2の「名前」と完全に一致させてください）
-   - 「変数を追加」を再度クリックして追加：
-   - **変数 2:** `_SERVICE_NAME`  
-     **値 2:** デプロイ先の Cloud Run サービス名（例: `say-the-word`）
+3. 「変数を追加」をクリックし、以下の変数と値をすべて設定します：
+   - **変数:** `_REPO_NAME`  
+     **値:** 手順 2.2 で作成した Artifact Registry のリポジトリ名（例: `say-the-word` ※必ず一致させてください）
+   - **変数:** `_SERVICE_NAME`  
+     **値:** デプロイ先の Cloud Run サービス名（例: `say-the-word`）
+   - **変数:** `_NEXT_PUBLIC_FIREBASE_API_KEY`
+     **値:** `.env` の `NEXT_PUBLIC_FIREBASE_API_KEY` の値
+   - **変数:** `_NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+     **値:** `.env` の `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` の値
+   - **変数:** `_NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+     **値:** `.env` の `NEXT_PUBLIC_FIREBASE_PROJECT_ID` の値
 4. 「作成」（または「保存」）をクリックしてトリガーの設定を完了します。
 
 ## 5. サービスアカウントの権限設定
@@ -109,8 +114,40 @@ Cloud Build が Cloud Run へのデプロイを行えるようにするため、
    - **Artifact Registry 書き込み** (`roles/artifactregistry.writer`)
    - **ログ書き込み** (`roles/logging.logWriter`) ※Cloud Build の実行ログを出力するために必要です
 
-## 6. デプロイの確認
-1. コードを GitHub の対象ブランチ（例: `main`）にプッシュします。
-2. GCP コンソールの「Cloud Build」>「履歴」でビルドが実行されていることを確認します。
-3. ビルドが成功したら、「Cloud Run」に移動し、デプロイされたサービスが起動していることを確認します。
-4. Cloud Run コンソールで提供されたサービスの URL にアクセスし、アプリケーションが正常に表示されればデプロイ成功です。
+## 6. Cloud Run の環境変数とアクセス権限の設定
+
+Cloud Build によって初回デプロイが完了した時点では、Cloud Run 側に必要な環境変数が設定されておらず、またパブリックアクセス（未認証の呼び出し）も許可されていない場合があります。
+
+以下の手順で設定を行ってください。
+
+### 6.1 環境変数の設定
+1. GCP コンソールの「Cloud Run」に移動し、デプロイされたサービス（例: `say-the-word`）をクリックします。
+2. 画面上部の **「新しいリビジョンの編集とデプロイ」** をクリックします。
+3. **「コンテナ、ボリューム、ネットワーキング、セキュリティ」** タブを展開し、**「変数とシークレット」** タブを選択します。
+4. **「変数を追加」** をクリックし、ローカルの `.env` ファイルに設定している以下の環境変数をすべて追加します：
+   - `NEXT_PUBLIC_FIREBASE_API_KEY`
+   - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+   - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+   - `FIREBASE_PROJECT_ID`
+   - `FIREBASE_CLIENT_EMAIL`
+   - `FIREBASE_PRIVATE_KEY` （※改行 `\n` がそのまま1行の文字列として入るようにコピペしてください）
+   - `GEMINI_API_KEY`
+   - `GOOGLE_CLOUD_PROJECT`
+   - `GOOGLE_CLOUD_LOCATION`
+5. すべて入力したら、画面下部の **「デプロイ」** をクリックします。
+   （※次回以降、GitHub にプッシュして Cloud Build が自動デプロイを行う際も、これらの環境変数は引き継がれます）
+
+### 6.2 パブリックアクセス（未認証の呼び出し）の許可
+Webブラウザから誰でもゲームにアクセスできるようにするため、アクセス権限を変更します。
+1. Cloud Run のサービス詳細画面（`say-the-word`）の上部タブから **「セキュリティ」** を選択します。
+2. **「認証」** の項目で、**「未認証の呼び出しを許可」** を選択します。（※これを設定しないとアクセス時に `Error: Forbidden` になります）
+3. **「保存」** をクリックします。
+
+## 7. デプロイの確認
+1. コードを GitHub の対象ブランチ（例: `main`）にプッシュしてビルドを完了させます。
+2. 上記の手順で Cloud Run に環境変数を設定し、デプロイを完了させます。
+3. Cloud Run コンソールで提供されたサービスの URL にアクセスし、アプリケーションが正常に表示され、AIとのチャット等が動作すればデプロイ成功です。
+
+> NOTE  
+Cloud Runは初期でスケーリングなどが20になっていたりするので、デプロイ後設定を見直すことを推奨。
+特に、最小インスタンス数を1にすることでコールドスタートを軽減できます。
