@@ -1,4 +1,5 @@
 import { adminDb } from "@/lib/firebase-admin";
+import { generateKillerWord } from "@/lib/genai";
 
 export async function POST(
   request: Request,
@@ -12,6 +13,18 @@ export async function POST(
       return Response.json(
         { error: "ルームが見つかりません" },
         { status: 404 }
+      );
+    }
+
+    // 新しいキラーワードを生成
+    let killerWord: string;
+    try {
+      killerWord = await generateKillerWord();
+    } catch (error) {
+      console.error("キラーワード生成エラー:", error);
+      return Response.json(
+        { error: "AIが利用できません" },
+        { status: 503 }
       );
     }
 
@@ -32,8 +45,8 @@ export async function POST(
     batch.update(roomRef, {
       status: "waiting",
       endTime: null,
-      killerWord: null,
-      won: null,
+      killerWord: killerWord,
+      won: false,
       lastSpurtHintSent: false,
     });
 

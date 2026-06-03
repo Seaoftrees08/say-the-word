@@ -95,9 +95,10 @@ export default function RoomPage({
   // ゲーム終了検出
   useEffect(() => {
     if (room?.status === "finished") {
-      // キラーワードを取得して結果表示
-      fetchKillerWord();
-      setShowResult(true);
+      // キラーワードを取得してから結果表示
+      fetchKillerWord().finally(() => {
+        setShowResult(true);
+      });
     }
   }, [room?.status]);
 
