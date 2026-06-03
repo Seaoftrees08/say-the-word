@@ -118,8 +118,12 @@ export async function POST(request: Request) {
     };
     await messagesRef.doc(aiMessage.messageId).set(aiMessage);
 
-    // キラーワード検出
-    const killerWordFound = aiResponseText.includes(room.killerWord);
+    // キラーワード検出 (表記ゆれや同義語も許容する)
+    const lowerResponse = aiResponseText.toLowerCase();
+    const acceptedWords = room.acceptedWords || [room.killerWord];
+    const killerWordFound = acceptedWords.some((word) =>
+      lowerResponse.includes(word.toLowerCase())
+    );
     if (killerWordFound) {
       await adminDb.collection("rooms").doc(roomId).update({
         status: "finished",

@@ -25,6 +25,8 @@ export interface Room {
   players: Player[];
   /** キラーワード（サーバーサイドのみ参照、クライアントには返さない） */
   killerWord: string;
+  /** 正解として受け付ける表記ゆれや同義語の配列 */
+  acceptedWords?: string[];
   /** ゲーム終了時刻（Unix ms） */
   endTime: number | null;
   /** 制限時間（秒） */
@@ -99,5 +101,5 @@ export interface HintRequest {
   message: string;
 }
 
-// クライアントに返すルーム情報（killerWord を除外）
-export type RoomPublic = Omit<Room, "killerWord">;
+// クライアントに返すルーム情報（killerWord, acceptedWords を除外）
+export type RoomPublic = Omit<Room, "killerWord" | "acceptedWords">;

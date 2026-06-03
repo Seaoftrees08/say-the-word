@@ -14,9 +14,9 @@ export async function POST(request: Request) {
     }
 
     // キラーワードを生成
-    let killerWord: string;
+    let killerWordData: { word: string, acceptedWords: string[] };
     try {
-      killerWord = await generateKillerWord();
+      killerWordData = await generateKillerWord();
     } catch (error) {
       console.error("キラーワード生成エラー:", error);
       return Response.json(
@@ -41,7 +41,8 @@ export async function POST(request: Request) {
       status: "waiting",
       hostId,
       players: [host],
-      killerWord,
+      killerWord: killerWordData.word,
+      acceptedWords: killerWordData.acceptedWords,
       endTime: null,
       timeLimitSeconds: body.timeLimitSeconds || 300,
       settings: {

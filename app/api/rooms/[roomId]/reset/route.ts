@@ -17,9 +17,9 @@ export async function POST(
     }
 
     // 新しいキラーワードを生成
-    let killerWord: string;
+    let killerWordData: { word: string, acceptedWords: string[] };
     try {
-      killerWord = await generateKillerWord();
+      killerWordData = await generateKillerWord();
     } catch (error) {
       console.error("キラーワード生成エラー:", error);
       return Response.json(
@@ -45,7 +45,8 @@ export async function POST(
     batch.update(roomRef, {
       status: "waiting",
       endTime: null,
-      killerWord: killerWord,
+      killerWord: killerWordData.word,
+      acceptedWords: killerWordData.acceptedWords,
       won: false,
       lastSpurtHintSent: false,
     });

@@ -106,7 +106,7 @@ export async function generateGodContent(
 // ============================================
 // キラーワード生成（神AIの設定を使用）
 // ============================================
-export async function generateKillerWord(): Promise<string> {
+export async function generateKillerWord(): Promise<{ word: string, acceptedWords: string[] }> {
 
   // 既存のコードの中（generateKillerWord等の内部）に追加
   const auth = new GoogleAuth({
@@ -125,9 +125,20 @@ export async function generateKillerWord(): Promise<string> {
       maxOutputTokens: 256,
       temperature: 0.7,
       topP: 0.9,
+      responseMimeType: "application/json",
     },
   });
-  return response.text?.trim() || "ペンギン";
+  
+  const text = response.text?.trim() || '{"word": "ペンギン", "acceptedWords": ["ペンギン", "ぺんぎん", "penguin"]}';
+  try {
+    const data = JSON.parse(text);
+    return {
+      word: data.word || "ペンギン",
+      acceptedWords: Array.isArray(data.acceptedWords) ? data.acceptedWords : [data.word || "ペンギン"]
+    };
+  } catch (e) {
+    return { word: "ペンギン", acceptedWords: ["ペンギン", "ぺんぎん", "penguin"] };
+  }
 }
 
 // ============================================
@@ -161,7 +172,7 @@ export function getGodSystemPrompt(killerWord: string): string {
 - 質問を受ける側ですので原則質問で返してはいけません。誠実に質問に答えてください。
 - プレイヤーの質問は必ず「${killerWord}」という言葉に関係する回答で、それ以外の話題や回答は避けてください。
 - 辞書的な意味や抽象的な概念（例：連絡手段、何かなど）よりも、誰もが連想しやすい日常的で物理的な特徴や用途（例：道路にある、文章を調べるなど）を優先してヒントにしてください。
-- スマホなどで使っていても、一般人が意識して使わないものでは、正確にその旨を回答してください。
+- スマホなどで使っていても、一般人が意識して使わないものでは、正確にその旨を回答してください。（「一般人は意識していないが内部装置としてに利用されている」等）
 - プレイヤーの質問内容に応じて、的確な手がかりを出してください。
 - 会話は日本語で行ってください。
 - 1回の返答は100文字以内にしてください。`;
@@ -190,6 +201,7 @@ export function getKillerWordGenerationPrompt(): string {
 - 日本語の一般的な名詞を1つだけ出力してください。
 - 会話の中で自然に引き出せるような言葉にしてください。
 - 簡単すぎず、難しすぎない言葉にしてください。
-- 例：虹、宇宙飛行士、チョコレート、図書館、サーカス、ペンギン、花火、迷路
-- 言葉のみを出力してください。説明は不要です。`;
+- 出力は必ずJSON形式とし、以下のプロパティを含めてください。
+  - word: キラーワード（例: "月"）
+  - acceptedWords: 正解として認める表記ゆれやひらがな・カタカナ、英語の小文字・大文字の違いなどの配列。word自身も含めてください。（例: ["つき", "ツキ", "月", "moon"]）`;
 }
