@@ -51,6 +51,8 @@ export default function RoomPage({
   const [settingN, setSettingN] = useState(3);
   const [settingM, setSettingM] = useState(60);
   const [settingO, setSettingO] = useState(1);
+  const [settingUnlimited, setSettingUnlimited] = useState(false);
+  const [isUnlimitedMode, setIsUnlimitedMode] = useState(false);
 
   // localStorageからプレイヤー情報取得
   useEffect(() => {
@@ -69,8 +71,24 @@ export default function RoomPage({
       setSettingN(room.settings.n);
       setSettingM(room.settings.m);
       setSettingO(room.settings.o);
+      setSettingUnlimited(room.settings.unlimitedLastMinute ?? false);
     }
   }, [room]);
+
+  // 無制限モード（残り60秒以下）の判定
+  useEffect(() => {
+    if (room?.status === "playing" && room?.endTime && room?.settings?.unlimitedLastMinute) {
+      const checkUnlimited = () => {
+        const remaining = Math.max(0, Math.floor((room.endTime! - Date.now()) / 1000));
+        setIsUnlimitedMode(remaining <= 60);
+      };
+      checkUnlimited();
+      const interval = setInterval(checkUnlimited, 1000);
+      return () => clearInterval(interval);
+    } else {
+      setIsUnlimitedMode(false);
+    }
+  }, [room?.status, room?.endTime, room?.settings?.unlimitedLastMinute]);
 
   // ゲーム終了検出
   useEffect(() => {
@@ -134,7 +152,7 @@ export default function RoomPage({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         timeLimitSeconds,
-        settings: { n: settingN, m: settingM, o: settingO },
+        settings: { n: settingN, m: settingM, o: settingO, unlimitedLastMinute: settingUnlimited },
       }),
     });
 
@@ -365,6 +383,17 @@ export default function RoomPage({
                   max={5}
                 />
               </div>
+              <div className="setting-item flex items-center justify-between" style={{ gridColumn: "1 / -1", flexDirection: "row" }}>
+                <label className="setting-label mb-0">ラストスパート（最後の1分間ヒント無制限）</label>
+                <input
+                  type="checkbox"
+                  checked={settingUnlimited}
+                  onChange={(e) => setSettingUnlimited(e.target.checked)}
+                  disabled={!isHost}
+                  className="w-5 h-5 rounded border-zinc-700 bg-zinc-800 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-zinc-900"
+                  style={{ cursor: isHost ? "pointer" : "not-allowed" }}
+                />
+              </div>
             </div>
           </div>
 
@@ -474,11 +503,13 @@ export default function RoomPage({
               messages={godMessages}
               onSendMessage={handleSendGodMessage}
               disabled={
-                room.status === "finished" || availableHints <= 0
+                room.status === "finished" || (!isUnlimitedMode && availableHints <= 0)
               }
               disabledReason={
                 room.status === "finished"
                   ? "ゲームは終了しました"
+                  : isUnlimitedMode
+                  ? ""
                   : "ヒントの残り回数がありません"
               }
               accentColor="#6366f1"

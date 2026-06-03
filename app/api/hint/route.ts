@@ -46,15 +46,26 @@ export async function POST(request: Request) {
       }
     }
 
-    if (currentCount <= 0) {
+    let isUnlimited = false;
+    if (room.settings.unlimitedLastMinute && room.endTime) {
+      const remainingSeconds = Math.max(0, Math.floor((room.endTime - now) / 1000));
+      if (remainingSeconds <= 60) {
+        isUnlimited = true;
+      }
+    }
+
+    if (!isUnlimited && currentCount <= 0) {
       return Response.json(
         { error: "ヒントの残り回数がありません。回復をお待ちください。" },
         { status: 400 }
       );
     }
 
-    // ヒント回数をデクリメント
-    currentCount -= 1;
+    if (!isUnlimited) {
+      // ヒント回数をデクリメント
+      currentCount -= 1;
+    }
+
     await adminDb.collection("rooms").doc(roomId).update({
       currentHintCount: currentCount,
       lastHintRecoveryTime: lastRecovery,

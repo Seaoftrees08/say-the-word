@@ -8,6 +8,8 @@ export interface RoomSettings {
   m: number;
   /** 1回の回復で増えるヒント回数 */
   o: number;
+  /** 最後の1分間ヒント無制限 */
+  unlimitedLastMinute?: boolean;
 }
 
 export interface Player {

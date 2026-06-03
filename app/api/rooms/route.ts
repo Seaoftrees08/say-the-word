@@ -48,6 +48,7 @@ export async function POST(request: Request) {
         n: body.settings?.n ?? 3,
         m: body.settings?.m ?? 60,
         o: body.settings?.o ?? 1,
+        unlimitedLastMinute: body.settings?.unlimitedLastMinute ?? false,
       },
       currentHintCount: body.settings?.n ?? 3,
       lastHintRecoveryTime: null,
