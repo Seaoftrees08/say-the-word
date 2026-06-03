@@ -76,9 +76,20 @@ images:
   - 'asia-northeast1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
 ```
 
-※ 代替変数の設定として、Cloud Build のトリガー設定画面の「代入変数」で以下を定義するか、環境に合わせて `$_REPO_NAME` や `$_SERVICE_NAME` などを直接書き換えてください。
-- `_REPO_NAME`: Artifact Registry のリポジトリ名
-- `_SERVICE_NAME`: Cloud Run のサービス名
+### 4.1 置換変数（Substitution variables）の設定
+
+`cloudbuild.yaml` 内の `$_REPO_NAME` や `$_SERVICE_NAME` は、リポジトリに直接書き込むのではなく、GCP 側のトリガー設定で動的に値を注入することが推奨されています。（これにより、リポジトリ名などをハードコードせずに `cloudbuild.yaml` をそのまま安全に GitHub へプッシュできます）
+
+**設定手順:**
+1. GCP コンソールの「Cloud Build」>「トリガー」に移動し、トリガーを作成（または既存トリガーの編集画面を）開きます。
+2. 画面下部にある **「詳細」** セクションを展開し、**「置換変数」** の項目を見つけます。
+3. 「変数を追加」をクリックし、以下の変数と値を設定します：
+   - **変数 1:** `_REPO_NAME`  
+     **値 1:** 手順 2.2 で作成した Artifact Registry のリポジトリ名（例: `say-the-word-docker`）
+   - 「変数を追加」を再度クリックして追加：
+   - **変数 2:** `_SERVICE_NAME`  
+     **値 2:** デプロイ先の Cloud Run サービス名（例: `say-the-word`）
+4. 「作成」（または「保存」）をクリックしてトリガーの設定を完了します。
 
 ## 5. サービスアカウントの権限設定
 Cloud Build が Cloud Run へのデプロイを行えるようにするため、Cloud Build のサービスアカウントに IAM 権限を付与します。
@@ -86,8 +97,9 @@ Cloud Build が Cloud Run へのデプロイを行えるようにするため、
 1. GCP コンソールの「IAM と管理」>「IAM」に移動します。
 2. Cloud Build のサービスアカウント（例: `[PROJECT_NUMBER]@cloudbuild.gserviceaccount.com`）の「プリンシパルを編集（鉛筆アイコン）」をクリックします。（存在しない場合は「アクセス権を付与」から追加します）
 3. 以下のロールを追加します：
-   - **Cloud Run 管理者** (`roles/run.admin`)
+   - **Cloud Run 開発者** (`roles/run.developer`)
    - **サービス アカウント ユーザー** (`roles/iam.serviceAccountUser`)
+   - **Artifact Registry 書き込み** (`roles/artifactregistry.writer`)
 
 ## 6. デプロイの確認
 1. コードを GitHub の対象ブランチ（例: `main`）にプッシュします。
