@@ -15,11 +15,15 @@ import type { Difficulty } from "@/lib/types";
 let ai: GoogleGenAI;
 function getAI() {
   if (!ai) {
-    ai = new GoogleGenAI({
-      vertexai: true,
-      project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
-      location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
-    });
+    if (process.env.GEMINI_API_KEY) {
+      ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    } else {
+      ai = new GoogleGenAI({
+        vertexai: true,
+        project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
+        location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
+      });
+    }
   }
   return ai;
 }
@@ -114,14 +118,6 @@ export async function generateGodContent(
 // キラーワード生成（神AIの設定を使用）
 // ============================================
 export async function generateKillerWord(difficulty: Difficulty = "normal"): Promise<{ word: string, acceptedWords: string[] }> {
-
-  // 既存のコードの中（generateKillerWord等の内部）に追加
-  const auth = new GoogleAuth({
-    scopes: 'https://www.googleapis.com/auth/cloud-platform'
-  });
-  const client = await auth.getClient();
-  const credentials = await auth.getCredentials();
-  console.log("現在プログラムが使用しているアカウント:", credentials.client_email);
 
   const response = await getAI().models.generateContent({
     model: MODEL_NAME,
