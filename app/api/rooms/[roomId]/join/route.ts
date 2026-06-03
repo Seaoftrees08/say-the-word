@@ -27,9 +27,17 @@ export async function POST(
 
     const room = doc.data() as Room;
 
-    if (room.status !== "waiting") {
+    const existingPlayer = room.players.find(
+      (p) => p.nickname === body.nickname.trim()
+    );
+
+    if (existingPlayer) {
+      return Response.json({ playerId: existingPlayer.id });
+    }
+
+    if (room.status === "finished") {
       return Response.json(
-        { error: "このルームは既にゲームが開始されています" },
+        { error: "このゲームは既に終了しています" },
         { status: 400 }
       );
     }
