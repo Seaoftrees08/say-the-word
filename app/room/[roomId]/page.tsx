@@ -11,6 +11,7 @@ import {
   Sparkles,
   Shield,
   Zap,
+  Flag,
 } from "lucide-react";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { useMessages } from "@/lib/hooks/useMessages";
@@ -81,11 +82,15 @@ export default function RoomPage({
   }, [room?.status]);
 
   const fetchKillerWord = async () => {
-    // ゲーム終了後にキラーワードを取得するための特別なエンドポイントは
-    // ないので、最後のシステムメッセージから推測、もしくはそのまま表示
-    // ここでは結果画面にキラーワードを表示しないパターンも許容
-    // 実際にはサーバーサイドでfinished時にkillerWordを公開フィールドに書き込む方法もある
-    setKillerWord(null);
+    try {
+      const res = await fetch(`/api/rooms/${roomId}/result`);
+      if (res.ok) {
+        const data = await res.json();
+        setKillerWord(data.killerWord);
+      }
+    } catch (e) {
+      console.error("キラーワード取得エラー:", e);
+    }
   };
 
   // ニックネームモーダル参加処理
@@ -189,6 +194,18 @@ export default function RoomPage({
 
   // タイムアップ処理
   const handleTimeUp = useCallback(async () => {
+    if (room?.status === "playing") {
+      await fetch(`/api/rooms/${roomId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "finished" }),
+      });
+    }
+  }, [room?.status, roomId]);
+
+  // 降参処理
+  const handleSurrender = useCallback(async () => {
+    if (!confirm("本当に降参しますか？")) return;
     if (room?.status === "playing") {
       await fetch(`/api/rooms/${roomId}`, {
         method: "PATCH",
@@ -382,12 +399,22 @@ export default function RoomPage({
       <div className="game-container" id="game-page">
         {/* ヘッダー */}
         <div className="game-header">
-          <Timer
-            endTime={room.endTime}
-            onTimeUp={handleTimeUp}
-            onLastMinute={handleLastMinute}
-            lastMinuteTriggered={room.lastSpurtHintSent}
-          />
+          <div className="flex items-center gap-4">
+            <Timer
+              endTime={room.endTime}
+              onTimeUp={handleTimeUp}
+              onLastMinute={handleLastMinute}
+              lastMinuteTriggered={room.lastSpurtHintSent}
+            />
+            <button
+              onClick={handleSurrender}
+              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-red-400 bg-red-400/10 hover:bg-red-400/20 rounded-md transition-colors"
+              title="降参する"
+            >
+              <Flag className="w-4 h-4" />
+              降参
+            </button>
+          </div>
           <HintCounter
             availableHints={availableHints}
             nextRecoveryIn={nextRecoveryIn}
