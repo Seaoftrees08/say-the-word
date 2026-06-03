@@ -89,3 +89,26 @@ export async function PATCH(
     );
   }
 }
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ roomId: string }> }
+) {
+  try {
+    const { roomId } = await params;
+    
+    // ルーム削除
+    await adminDb.collection("rooms").doc(roomId).delete();
+
+    // サブコレクション(messages)がある場合はCloud Functionsで一括削除されるか、
+    // またはフロントエンドではルームが見つからなくなるためアクセスできなくなります。
+    
+    return Response.json({ success: true });
+  } catch (error) {
+    console.error("ルーム削除エラー:", error);
+    return Response.json(
+      { error: "ルームの削除に失敗しました" },
+      { status: 500 }
+    );
+  }
+}

@@ -48,9 +48,9 @@ export default function RoomPage({
 
   // ルーム設定（ロビー用）
   const [timeLimitSeconds, setTimeLimitSeconds] = useState(300);
-  const [settingN, setSettingN] = useState(3);
+  const [settingN, setSettingN] = useState(10);
   const [settingM, setSettingM] = useState(60);
-  const [settingO, setSettingO] = useState(1);
+  const [settingO, setSettingO] = useState(3);
   const [settingUnlimited, setSettingUnlimited] = useState(false);
   const [isUnlimitedMode, setIsUnlimitedMode] = useState(false);
 
@@ -165,6 +165,25 @@ export default function RoomPage({
     if (!res.ok) {
       const data = await res.json();
       alert(data.error || "ゲーム開始に失敗しました");
+    }
+  };
+
+  // ロビー削除
+  const handleDeleteRoom = async () => {
+    if (!confirm("本当にこのロビーを削除しますか？")) return;
+    try {
+      const res = await fetch(`/api/rooms/${roomId}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        router.push("/");
+      } else {
+        const data = await res.json();
+        alert(data.error || "ルーム削除に失敗しました");
+      }
+    } catch (e) {
+      console.error("ルーム削除エラー:", e);
+      alert("ルーム削除に失敗しました");
     }
   };
 
@@ -397,17 +416,25 @@ export default function RoomPage({
             </div>
           </div>
 
-          {/* 開始ボタン */}
-          <div className="mt-6">
+          {/* 開始・削除ボタン */}
+          <div className="mt-6 flex flex-col gap-3">
             {isHost ? (
-              <button
-                onClick={handleStartGame}
-                className="btn-primary"
-                id="btn-start-game"
-              >
-                <Play className="w-5 h-5" />
-                ゲーム開始
-              </button>
+              <>
+                <button
+                  onClick={handleStartGame}
+                  className="btn-primary"
+                  id="btn-start-game"
+                >
+                  <Play className="w-5 h-5" />
+                  ゲーム開始
+                </button>
+                <button
+                  onClick={handleDeleteRoom}
+                  className="w-full py-2 px-4 rounded-lg font-bold transition-all text-red-400 bg-red-400/10 hover:bg-red-400/20 border border-red-400/20 shadow-sm"
+                >
+                  ロビーを削除する
+                </button>
+              </>
             ) : (
               <div className="text-center text-zinc-500 text-sm py-4">
                 <div className="loading-spinner mx-auto mb-2" style={{ width: 24, height: 24, borderWidth: 2 }} />
