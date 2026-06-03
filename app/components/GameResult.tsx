@@ -1,6 +1,7 @@
 "use client";
 
-import { Trophy, Skull, ArrowRight, Home } from "lucide-react";
+import { useState } from "react";
+import { Trophy, Skull, ArrowRight, Home, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 interface GameResultProps {
@@ -10,6 +11,7 @@ interface GameResultProps {
 }
 
 export default function GameResult({ won, killerWord, roomId }: GameResultProps) {
+  const [isResetting, setIsResetting] = useState(false);
   const router = useRouter();
 
   const handleCleanup = async () => {
@@ -21,10 +23,13 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
   };
 
   const handlePlayAgain = async () => {
+    if (isResetting) return;
+    setIsResetting(true);
     try {
       await fetch(`/api/rooms/${roomId}/reset`, { method: "POST" });
     } catch (e) {
       console.error("リセットエラー:", e);
+      setIsResetting(false);
     }
   };
 
@@ -78,9 +83,22 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
 
         {/* ボタン */}
         <div className="flex flex-col sm:flex-row gap-3 w-full mt-4">
-          <button onClick={handlePlayAgain} className="result-btn result-btn-primary">
-            <ArrowRight className="w-4 h-4" />
-            ロビーに戻る
+          <button
+            onClick={handlePlayAgain}
+            className="result-btn result-btn-primary"
+            disabled={isResetting}
+          >
+            {isResetting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                ロビーを準備中...
+              </>
+            ) : (
+              <>
+                <ArrowRight className="w-4 h-4" />
+                ロビーに戻る
+              </>
+            )}
           </button>
           <button onClick={handleGoHome} className="result-btn result-btn-secondary">
             <Home className="w-4 h-4" />
