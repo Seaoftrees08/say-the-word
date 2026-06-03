@@ -7,6 +7,7 @@ import {
   type Content,
   type SafetySetting,
 } from "@google/genai";
+import type { Difficulty } from "@/lib/types";
 
 // ============================================
 // クライアント初期化（Vertex AI モード）
@@ -106,7 +107,7 @@ export async function generateGodContent(
 // ============================================
 // キラーワード生成（神AIの設定を使用）
 // ============================================
-export async function generateKillerWord(): Promise<{ word: string, acceptedWords: string[] }> {
+export async function generateKillerWord(difficulty: Difficulty = "normal"): Promise<{ word: string, acceptedWords: string[] }> {
 
   // 既存のコードの中（generateKillerWord等の内部）に追加
   const auth = new GoogleAuth({
@@ -118,7 +119,7 @@ export async function generateKillerWord(): Promise<{ word: string, acceptedWord
 
   const response = await ai.models.generateContent({
     model: MODEL_NAME,
-    contents: getKillerWordGenerationPrompt(),
+    contents: getKillerWordGenerationPrompt(difficulty),
     config: {
       systemInstruction: "あなたはゲームのキラーワードを生成するAIです。",
       safetySettings,
@@ -128,7 +129,7 @@ export async function generateKillerWord(): Promise<{ word: string, acceptedWord
       responseMimeType: "application/json",
     },
   });
-  
+
   const text = response.text?.trim() || '{"word": "ペンギン", "acceptedWords": ["ペンギン", "ぺんぎん", "penguin"]}';
   try {
     const data = JSON.parse(text);
@@ -194,13 +195,30 @@ export function getLastSpurtPrompt(killerWord: string): string {
 /**
  * キラーワード生成用のプロンプト
  */
-export function getKillerWordGenerationPrompt(): string {
+export function getKillerWordGenerationPrompt(difficulty: Difficulty = "normal"): string {
+  let difficultyInstruction = "";
+  switch (difficulty) {
+    case "easy":
+      difficultyInstruction = "- 小学生でも知っているレベルの、非常に簡単で身近な単語にしてください。";
+      break;
+    case "hard":
+      difficultyInstruction = "- 高校レベルで知っている単語、あるいは少し難しめの単語にしてください。";
+      break;
+    case "expert":
+      difficultyInstruction = "- 大学生や専門家が知っている、日常ではあまり聞かない単語にしてください。ただし、よく調べれば聞いたことはあるレベルの単語にしてください。";
+      break;
+    case "normal":
+    default:
+      difficultyInstruction = "- 義務教育レベルの単語で、標準的な単語にしてください。";
+      break;
+  }
+
   return `あなたはゲームのキラーワード（秘密の言葉）を生成するAIです。
 
 【ルール】
 - 日本語の一般的な名詞を1つだけ出力してください。
 - 会話の中で自然に引き出せるような言葉にしてください。
-- 簡単すぎず、難しすぎない言葉にしてください。
+${difficultyInstruction}
 - 出力は必ずJSON形式とし、以下のプロパティを含めてください。
   - word: キラーワード（例: "月"）
   - acceptedWords: 正解として認める表記ゆれやひらがな・カタカナ、英語の小文字・大文字の違いなどの配列。word自身も含めてください。（例: ["つき", "ツキ", "月", "moon"]）`;

@@ -13,18 +13,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // キラーワードを生成
-    let killerWordData: { word: string, acceptedWords: string[] };
-    try {
-      killerWordData = await generateKillerWord();
-    } catch (error) {
-      console.error("キラーワード生成エラー:", error);
-      return Response.json(
-        { error: "AIが利用できません" },
-        { status: 503 }
-      );
-    }
-
     // ルームIDを生成（6桁の英数字）
     const roomId = generateRoomId();
 
@@ -41,8 +29,8 @@ export async function POST(request: Request) {
       status: "waiting",
       hostId,
       players: [host],
-      killerWord: killerWordData.word,
-      acceptedWords: killerWordData.acceptedWords,
+      killerWord: "", // ゲーム開始時に生成
+      acceptedWords: [], // ゲーム開始時に生成
       endTime: null,
       timeLimitSeconds: body.timeLimitSeconds || 300,
       settings: {
@@ -50,6 +38,7 @@ export async function POST(request: Request) {
         m: body.settings?.m ?? 60,
         o: body.settings?.o ?? 3,
         unlimitedLastMinute: body.settings?.unlimitedLastMinute ?? false,
+        difficulty: body.settings?.difficulty ?? "normal",
       },
       currentHintCount: body.settings?.n ?? 10,
       lastHintRecoveryTime: null,

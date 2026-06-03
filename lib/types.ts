@@ -1,6 +1,8 @@
 // ============================================
 // ルーム (rooms コレクション)
 // ============================================
+export type Difficulty = "easy" | "normal" | "hard" | "expert";
+
 export interface RoomSettings {
   /** 初期ヒント回数 */
   n: number;
@@ -10,6 +12,8 @@ export interface RoomSettings {
   o: number;
   /** 最後の1分間ヒント無制限 */
   unlimitedLastMinute?: boolean;
+  /** 難易度 */
+  difficulty?: Difficulty;
 }
 
 export interface Player {

@@ -137,7 +137,7 @@ export default function Home() {
             <div className="flex flex-col gap-2 text-xs text-zinc-500 leading-relaxed">
               <div className="flex items-start gap-2">
                 <Users suppressHydrationWarning className="w-4 h-4 mt-0.5 text-indigo-400 flex-shrink-0" />
-                <span>3〜6人で協力して<strong className="text-zinc-400">「敵AI」</strong>に秘密の言葉を言わせよう</span>
+                <span>1〜6人で協力して<strong className="text-zinc-400">「敵AI」</strong>に秘密の言葉を言わせよう</span>
               </div>
               <div className="flex items-start gap-2">
                 <Sparkles suppressHydrationWarning className="w-4 h-4 mt-0.5 text-amber-400 flex-shrink-0" />

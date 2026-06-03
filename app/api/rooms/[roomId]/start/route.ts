@@ -1,6 +1,6 @@
 import { adminDb } from "@/lib/firebase-admin";
 import type { Room, Message } from "@/lib/types";
-import { generateGodContent, getGodSystemPrompt } from "@/lib/genai";
+import { generateGodContent, getGodSystemPrompt, generateKillerWord } from "@/lib/genai";
 
 export async function POST(
   request: Request,
@@ -47,11 +47,20 @@ export async function POST(
     const now = Date.now();
     const endTime = now + room.timeLimitSeconds * 1000;
 
+    // ゲーム開始時点でキラーワードを生成
+    let killerWordData = { word: "エラー", acceptedWords: ["エラー"] };
+    try {
+      killerWordData = await generateKillerWord(room.settings?.difficulty || "normal");
+    } catch (e) {
+      console.error("キラーワード生成エラー:", e);
+      return Response.json({ error: "キラーワード生成に失敗しました" }, { status: 503 });
+    }
+
     // ゲーム開始時点で最初のヒントを生成
     let initialHintText = "キラーワードを当てるゲームです。私に質問してヒントを引き出してください！";
     try {
       initialHintText = await generateGodContent(
-        getGodSystemPrompt(room.killerWord),
+        getGodSystemPrompt(killerWordData.word),
         "ゲームが始まりました。キラーワードに関する最初の、非常に遠回しで大まかなヒントを1つだけ提示してください。"
       );
     } catch (e) {
@@ -87,6 +96,8 @@ export async function POST(
       endTime,
       lastHintRecoveryTime: now,
       currentHintCount: room.settings.n,
+      killerWord: killerWordData.word,
+      acceptedWords: killerWordData.acceptedWords,
     });
 
     return Response.json({ success: true, endTime });

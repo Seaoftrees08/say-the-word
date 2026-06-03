@@ -54,6 +54,7 @@ export default function RoomPage({
   const [settingM, setSettingM] = useState(60);
   const [settingO, setSettingO] = useState(3);
   const [settingUnlimited, setSettingUnlimited] = useState(false);
+  const [settingDifficulty, setSettingDifficulty] = useState<"easy" | "normal" | "hard" | "expert">("normal");
   const [isUnlimitedMode, setIsUnlimitedMode] = useState(false);
 
   // localStorageからプレイヤー情報取得
@@ -74,6 +75,7 @@ export default function RoomPage({
       setSettingM(room.settings.m);
       setSettingO(room.settings.o);
       setSettingUnlimited(room.settings.unlimitedLastMinute ?? false);
+      setSettingDifficulty(room.settings.difficulty ?? "normal");
     }
   }, [room]);
 
@@ -157,7 +159,7 @@ export default function RoomPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           timeLimitSeconds,
-          settings: { n: settingN, m: settingM, o: settingO, unlimitedLastMinute: settingUnlimited },
+          settings: { n: settingN, m: settingM, o: settingO, unlimitedLastMinute: settingUnlimited, difficulty: settingDifficulty },
         }),
       });
 
@@ -412,6 +414,20 @@ export default function RoomPage({
                   min={1}
                   max={5}
                 />
+              </div>
+              <div className="setting-item">
+                <label className="setting-label">難易度</label>
+                <select
+                  value={settingDifficulty}
+                  onChange={(e) => setSettingDifficulty(e.target.value as any)}
+                  disabled={!isHost}
+                  className="setting-input cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23a1a1aa%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:1em_1em] bg-[right_0.5rem_center] bg-no-repeat"
+                >
+                  <option value="easy">Easy (小学生レベル)</option>
+                  <option value="normal">Normal (義務教育レベル)</option>
+                  <option value="hard">Hard (高校レベル)</option>
+                  <option value="expert">Expert (大学生・専門家レベル)</option>
+                </select>
               </div>
               <div className="setting-item flex items-center justify-between" style={{ gridColumn: "1 / -1", flexDirection: "row" }}>
                 <label className="setting-label mb-0">ラストスパート（最後の1分間ヒント無制限）</label>
