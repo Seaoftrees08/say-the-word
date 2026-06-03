@@ -21,8 +21,11 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
   };
 
   const handlePlayAgain = async () => {
-    await handleCleanup();
-    router.push("/");
+    try {
+      await fetch(`/api/rooms/${roomId}/reset`, { method: "POST" });
+    } catch (e) {
+      console.error("リセットエラー:", e);
+    }
   };
 
   const handleGoHome = async () => {

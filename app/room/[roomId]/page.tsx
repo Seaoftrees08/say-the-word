@@ -12,6 +12,7 @@ import {
   Shield,
   Zap,
   Flag,
+  Loader2,
 } from "lucide-react";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { useMessages } from "@/lib/hooks/useMessages";
@@ -45,6 +46,7 @@ export default function RoomPage({
   const [activeTab, setActiveTab] = useState<"enemy" | "god">("enemy");
   const [showResult, setShowResult] = useState(false);
   const [killerWord, setKillerWord] = useState<string | null>(null);
+  const [startingGame, setStartingGame] = useState(false);
 
   // ルーム設定（ロビー用）
   const [timeLimitSeconds, setTimeLimitSeconds] = useState(300);
@@ -145,26 +147,34 @@ export default function RoomPage({
   // ゲーム開始
   const handleStartGame = async () => {
     if (!playerInfo) return;
+    setStartingGame(true);
 
-    // 設定を保存
-    await fetch(`/api/rooms/${roomId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        timeLimitSeconds,
-        settings: { n: settingN, m: settingM, o: settingO, unlimitedLastMinute: settingUnlimited },
-      }),
-    });
+    try {
+      // 設定を保存
+      await fetch(`/api/rooms/${roomId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timeLimitSeconds,
+          settings: { n: settingN, m: settingM, o: settingO, unlimitedLastMinute: settingUnlimited },
+        }),
+      });
 
-    const res = await fetch(`/api/rooms/${roomId}/start`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ playerId: playerInfo.playerId }),
-    });
+      const res = await fetch(`/api/rooms/${roomId}/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ playerId: playerInfo.playerId }),
+      });
 
-    if (!res.ok) {
-      const data = await res.json();
-      alert(data.error || "ゲーム開始に失敗しました");
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error || "ゲーム開始に失敗しました");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("エラーが発生しました");
+    } finally {
+      setStartingGame(false);
     }
   };
 
@@ -422,10 +432,15 @@ export default function RoomPage({
               <>
                 <button
                   onClick={handleStartGame}
+                  disabled={startingGame}
                   className="btn-primary"
                   id="btn-start-game"
                 >
-                  <Play className="w-5 h-5" />
+                  {startingGame ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Play className="w-5 h-5" />
+                  )}
                   ゲーム開始
                 </button>
                 <button
