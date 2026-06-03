@@ -18,8 +18,9 @@ Discord等で音声通話をしながら遊んでください！
 - **[TypeScript](https://www.typescriptlang.org/):** 静的型付けによりコードの堅牢性を確保。
 - **[Firebase (Firestore)](https://firebase.google.com/):** リアルタイムデータベース（ゲーム状態、メッセージの保存・同期用）。
 - **[Firebase Admin SDK](https://firebase.google.com/docs/admin/setup):** サーバーサイドのFirestore操作。
-- **[Google Cloud Vertex AI](https://cloud.google.com/vertex-ai):** Gemini 2.0 Flash-Lite を用いたAI応答生成。
+- **[Google Gen AI SDK](https://github.com/google/genai-js):** `@google/genai` を用いた Gemini 2.0 Flash-Lite によるAI応答生成。
 - **[Tailwind CSS](https://tailwindcss.com/):** UIのスタイリング用。
+- **[Framer Motion](https://motion.dev/):** UIの滑らかなアニメーション用。
 - **[Lucide React](https://lucide.dev/):** UIアイコン用。
 
 ### セットアップ
@@ -42,5 +43,10 @@ Discord等で音声通話をしながら遊んでください！
 | `FIREBASE_PROJECT_ID` | Firebase プロジェクトID (サーバー用) |
 | `FIREBASE_CLIENT_EMAIL` | サービスアカウント メールアドレス |
 | `FIREBASE_PRIVATE_KEY` | サービスアカウント 秘密鍵 |
-| `GOOGLE_CLOUD_PROJECT` | GCP プロジェクトID |
-| `GOOGLE_CLOUD_LOCATION` | GCP リージョン (例: us-central1) |
+| `GEMINI_API_KEY` | Gemini API キー (Google AI Studio で取得) |
+| `GOOGLE_CLOUD_PROJECT` | GCP プロジェクトID (※レガシー設定) |
+| `GOOGLE_CLOUD_LOCATION` | GCP リージョン (※レガシー設定) |
+
+### デプロイ
+
+Google Cloud Run、Cloud Build、GitHub を使用した自動デプロイ（CI/CD）の手順については、[Cloud Run デプロイ設定ガイド](./docs/cloud_run_deployment.md) を参照してください。
