@@ -22,7 +22,7 @@ Cloud Build でビルドしたコンテナイメージを保存するための�
 2. 「リポジトリを作成」をクリックします。
 3. **名前**: 任意の名前（例: `say-the-word`）
 4. **形式**: `Docker`
-5. **ロケーション**: 任意のリージョン（例: `asia-northeast1` (東京)）
+5. **ロケーション**: 任意のリージョン（例: `us-central1` (アイオワ)）
 
 > [!WARNING]
 > ここで設定した「名前」は、後述の手順（4.1）で設定する Cloud Build のトリガー変数 `_REPO_NAME` と**完全に一致**している必要があります。一致していない場合、ビルドのプッシュ時に `name unknown: Repository "..." not found` エラーが発生します。
@@ -54,14 +54,14 @@ steps:
     args: 
       - 'build'
       - '-t'
-      - 'asia-northeast1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
       - '.'
 
   # 2. Artifact Registry へのプッシュ
   - name: 'gcr.io/cloud-builders/docker'
     args: 
       - 'push'
-      - 'asia-northeast1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
 
   # 3. Cloud Run へのデプロイ
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -71,13 +71,13 @@ steps:
       - 'deploy'
       - '$_SERVICE_NAME'
       - '--image'
-      - 'asia-northeast1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
       - '--region'
-      - 'asia-northeast1'
+      - 'us-central1'
       - '--allow-unauthenticated'
 
 images:
-  - 'asia-northeast1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
 
 options:
   logging: CLOUD_LOGGING_ONLY
