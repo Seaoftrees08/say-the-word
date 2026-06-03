@@ -103,6 +103,7 @@ Cloud Build が Cloud Run へのデプロイを行えるようにするため、
    - **Cloud Run 開発者** (`roles/run.developer`)
    - **サービス アカウント ユーザー** (`roles/iam.serviceAccountUser`)
    - **Artifact Registry 書き込み** (`roles/artifactregistry.writer`)
+   - **ログ書き込み** (`roles/logging.logWriter`) ※Cloud Build の実行ログを出力するために必要です
 
 ## 6. デプロイの確認
 1. コードを GitHub の対象ブランチ（例: `main`）にプッシュします。
