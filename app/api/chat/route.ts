@@ -60,15 +60,19 @@ export async function POST(request: Request) {
     };
     await messagesRef.doc(playerMessage.messageId).set(playerMessage);
 
-    // 直近5件の敵AIとの会話を取得
+    // 直近のメッセージを取得し、アプリケーション側で敵AIとの会話のみにフィルタリングする
+    // (Firestoreの複合インデックスエラーを回避するため)
     const recentMessages = await messagesRef
-      .where("target", "==", "enemy")
       .orderBy("createdAt", "desc")
-      .limit(10)
+      .limit(30)
       .get();
 
-    const conversationHistory = recentMessages.docs
+    const enemyMessages = recentMessages.docs
       .map((doc) => doc.data() as Message)
+      .filter((msg) => msg.target === "enemy")
+      .slice(0, 10);
+
+    const conversationHistory = enemyMessages
       .reverse()
       .map((msg) => ({
         role: (msg.type === "player" ? "user" : "model") as "user" | "model",
