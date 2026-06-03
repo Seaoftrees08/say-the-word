@@ -76,6 +76,8 @@ steps:
       - '--region'
       - 'us-central1'
       - '--allow-unauthenticated'
+      - '--service-account'
+      - '$_SERVICE_ACCOUNT'
 
 images:
   - 'us-central1-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
@@ -102,6 +104,8 @@ options:
      **値:** `.env` の `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` の値
    - **変数:** `_NEXT_PUBLIC_FIREBASE_PROJECT_ID`
      **値:** `.env` の `NEXT_PUBLIC_FIREBASE_PROJECT_ID` の値
+   - **変数:** `_SERVICE_ACCOUNT`
+     **値:** Cloud Run で使用するサービスアカウント（例: `say-the-word-serviceaccount@your-project-id.iam.gserviceaccount.com`）
 4. 「作成」（または「保存」）をクリックしてトリガーの設定を完了します。
 
 ## 5. サービスアカウントの権限設定（Cloud Build用）
