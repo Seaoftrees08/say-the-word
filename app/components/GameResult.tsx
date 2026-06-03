@@ -49,9 +49,8 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
 
         {/* タイトル */}
         <h1
-          className={`text-4xl font-black tracking-tight ${
-            won ? "text-amber-400" : "text-red-400"
-          }`}
+          className={`text-4xl font-black tracking-tight ${won ? "text-amber-400" : "text-red-400"
+            }`}
         >
           {won ? "VICTORY!" : "DEFEAT..."}
         </h1>
@@ -69,9 +68,8 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
               キラーワード
             </span>
             <span
-              className={`text-3xl font-black ${
-                won ? "text-amber-400" : "text-red-400"
-              }`}
+              className={`text-3xl font-black ${won ? "text-amber-400" : "text-red-400"
+                }`}
             >
               {killerWord}
             </span>
@@ -82,11 +80,11 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
         <div className="flex flex-col sm:flex-row gap-3 w-full mt-4">
           <button onClick={handlePlayAgain} className="result-btn result-btn-primary">
             <ArrowRight className="w-4 h-4" />
-            もう一度プレイ
+            ロビーに戻る
           </button>
           <button onClick={handleGoHome} className="result-btn result-btn-secondary">
             <Home className="w-4 h-4" />
-            ホームへ戻る
+            トップページへ戻る
           </button>
         </div>
       </div>
