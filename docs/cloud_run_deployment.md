@@ -20,8 +20,12 @@ GCP コンソール（[Google Cloud Console](https://console.cloud.google.com/)�
 Cloud Build でビルドしたコンテナイメージを保存するためのリポジトリを作成します。
 1. GCP コンソールの「Artifact Registry」に移動します。
 2. 「リポジトリを作成」をクリックします。
-3. 形式: `Docker`
-4. ロケーション: 任意のリージョン（例: `asia-northeast1` (東京)）
+3. **名前**: 任意の名前（例: `say-the-word`）
+4. **形式**: `Docker`
+5. **ロケーション**: 任意のリージョン（例: `asia-northeast1` (東京)）
+
+> [!WARNING]
+> ここで設定した「名前」は、後述の手順（4.1）で設定する Cloud Build のトリガー変数 `_REPO_NAME` と**完全に一致**している必要があります。一致していない場合、ビルドのプッシュ時に `name unknown: Repository "..." not found` エラーが発生します。
 
 ## 3. GitHub と Cloud Build の連携設定
 
@@ -88,7 +92,7 @@ options:
 2. 画面下部にある **「詳細」** セクションを展開し、**「置換変数」** の項目を見つけます。
 3. 「変数を追加」をクリックし、以下の変数と値を設定します：
    - **変数 1:** `_REPO_NAME`  
-     **値 1:** 手順 2.2 で作成した Artifact Registry のリポジトリ名（例: `say-the-word-docker`）
+     **値 1:** 手順 2.2 で作成した Artifact Registry のリポジトリ名（例: `say-the-word` ※必ず手順2.2の「名前」と完全に一致させてください）
    - 「変数を追加」を再度クリックして追加：
    - **変数 2:** `_SERVICE_NAME`  
      **値 2:** デプロイ先の Cloud Run サービス名（例: `say-the-word`）
