@@ -51,9 +51,9 @@ export async function POST(
     let killerWordData = { word: "エラー", acceptedWords: ["エラー"] };
     try {
       killerWordData = await generateKillerWord(room.settings?.difficulty || "normal");
-    } catch (e: any) {
+    } catch (e) {
       console.error("キラーワード生成エラー:", e);
-      return Response.json({ error: "キラーワード生成に失敗しました", details: e?.message || String(e) }, { status: 503 });
+      return Response.json({ error: "キラーワード生成に失敗しました" }, { status: 503 });
     }
 
     // ゲーム開始時点で最初のヒントを生成

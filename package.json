@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@google-cloud/vertexai": "^1.12.0",
     "@google/genai": "^1.0.0",
     "clsx": "^2.1.1",
     "firebase": "^12.14.0",

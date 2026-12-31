@@ -10,17 +10,16 @@ import {
 import type { Difficulty } from "@/lib/types";
 
 // ============================================
-// クライアント初期化（Vertex AI モード）
+// クライアント初期化（Gemini API）
 // ============================================
 let ai: GoogleGenAI;
 function getAI() {
   if (!ai) {
-    ai = new GoogleGenAI({
-      vertexai: true,
-      project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
-      location: process.env.GEMINI_LOCATION || "global",
-      apiVersion: "v1",
-    });
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY is required");
+    }
+    ai = new GoogleGenAI({ apiKey, vertexai: false });
   }
   return ai;
 }
@@ -133,7 +132,7 @@ export async function generateKillerWord(difficulty: Difficulty = "normal"): Pro
       word: data.word || "ペンギン",
       acceptedWords: Array.isArray(data.acceptedWords) ? data.acceptedWords : [data.word || "ペンギン"]
     };
-  } catch (e) {
+  } catch {
     return { word: "ペンギン", acceptedWords: ["ペンギン", "ぺんぎん", "penguin"] };
   }
 }

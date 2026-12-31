@@ -18,7 +18,7 @@ Discord等で音声通話をしながら遊んでください！
 - **[TypeScript](https://www.typescriptlang.org/):** 静的型付けによりコードの堅牢性を確保。
 - **[Firebase (Firestore)](https://firebase.google.com/):** リアルタイムデータベース（ゲーム状態、メッセージの保存・同期用）。
 - **[Firebase Admin SDK](https://firebase.google.com/docs/admin/setup):** サーバーサイドのFirestore操作。
-- **[Google Gen AI SDK](https://github.com/google/genai-js):** Google Cloud 上の Gemini Helium（思考レベル `LOW`）による AI 応答生成。
+- **[Google Gen AI SDK](https://github.com/google/genai-js):** Google AI Studio の API キーで接続し、Gemini Helium（思考レベル `LOW`）で AI 応答を生成。
 - **[Tailwind CSS](https://tailwindcss.com/):** UIのスタイリング用。
 - **[Framer Motion](https://motion.dev/):** UIの滑らかなアニメーション用。
 - **[Lucide React](https://lucide.dev/):** UIアイコン用。
@@ -43,8 +43,7 @@ Discord等で音声通話をしながら遊んでください！
 | `FIREBASE_PROJECT_ID` | Firebase プロジェクトID (サーバー用) |
 | `FIREBASE_CLIENT_EMAIL` | サービスアカウント メールアドレス |
 | `FIREBASE_PRIVATE_KEY` | サービスアカウント 秘密鍵 |
-| `GOOGLE_CLOUD_PROJECT` | GCP プロジェクトID (Vertex AI 統合に使用) |
-| `GEMINI_LOCATION` | Gemini Helium の接続先（省略時は `global`。`us` も指定可能） |
+| `GEMINI_API_KEY` | Google AI Studio で発行した Gemini API キー（サーバー用） |
 
 ### デプロイ
 

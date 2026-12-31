@@ -1,3 +1,5 @@
+import type { Timestamp } from "firebase-admin/firestore";
+
 // ============================================
 // ルーム (rooms コレクション)
 // ============================================
@@ -47,7 +49,7 @@ export interface Room {
   /** 作成日時 */
   createdAt: number;
   /** TTL（自動削除用有効期限） */
-  expireAt?: any;
+  expireAt?: Date | Timestamp;
 }
 
 // ============================================

@@ -32,9 +32,9 @@ export function getAdminDb() {
 }
 
 export const adminDb = new Proxy({} as FirebaseFirestore.Firestore, {
-  get(target, prop) {
+  get(_target, prop) {
     const db = getAdminDb();
-    const value = (db as any)[prop];
+    const value: unknown = Reflect.get(db, prop);
     if (typeof value === "function") {
       return value.bind(db);
     }
