@@ -9,7 +9,8 @@ export async function POST(
   try {
     const { roomId } = await params;
 
-    const roomDoc = await adminDb.collection("rooms").doc(roomId).get();
+    const roomRef = adminDb.collection("rooms").doc(roomId);
+    const roomDoc = await roomRef.get();
     if (!roomDoc.exists) {
       return Response.json(
         { error: "ルームが見つかりません" },
@@ -48,27 +49,39 @@ export async function POST(
       );
     }
 
-    // システムメッセージとして保存
-    const messagesRef = adminDb
-      .collection("rooms")
-      .doc(roomId)
-      .collection("messages");
-
+    const createdAt = Date.now();
     const systemMessage: Message = {
-      messageId: `msg_${Date.now()}_lastspur`,
+      messageId: `msg_${createdAt}_lastspur`,
       senderId: "god-ai",
       senderName: "神AI",
       text: `🔥 ラストスパートヒント 🔥\n${hintText}`,
       target: "god",
       type: "system",
-      createdAt: Date.now(),
+      createdAt,
     };
-    await messagesRef.doc(systemMessage.messageId).set(systemMessage);
+    const messageRef = roomRef.collection("messages").doc(systemMessage.messageId);
 
-    // フラグ更新
-    await adminDb.collection("rooms").doc(roomId).update({
-      lastSpurtHintSent: true,
+    // 複数の端末から同時に呼ばれても、同じゲームのヒントは1件だけ保存する。
+    const result = await adminDb.runTransaction(async (transaction) => {
+      const currentDoc = await transaction.get(roomRef);
+      const current = currentDoc.data() as Room | undefined;
+      if (!current || current.status !== "playing" ||
+        current.createdAt !== room.createdAt || current.endTime !== room.endTime) {
+        return "roundChanged";
+      }
+      if (current.lastSpurtHintSent) return "alreadySent";
+
+      transaction.set(messageRef, systemMessage);
+      transaction.update(roomRef, { lastSpurtHintSent: true });
+      return "sent";
     });
+
+    if (result === "roundChanged") {
+      return Response.json({ error: "ゲームの状態が変わりました" }, { status: 409 });
+    }
+    if (result === "alreadySent") {
+      return Response.json({ error: "ラストスパートヒントは既に送信済みです" }, { status: 400 });
+    }
 
     return Response.json({ success: true, hint: hintText });
   } catch (error) {
