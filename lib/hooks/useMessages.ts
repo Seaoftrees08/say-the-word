@@ -11,16 +11,10 @@ import {
 import type { Message } from "@/lib/types";
 
 export function useMessages(roomId: string | null) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<{ roomId: string; messages: Message[] } | null>(null);
 
   useEffect(() => {
-    if (!roomId) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
+    if (!roomId) return;
 
     const messagesRef = collection(db, "rooms", roomId, "messages");
     const q = query(messagesRef, orderBy("createdAt", "asc"));
@@ -32,12 +26,11 @@ export function useMessages(roomId: string | null) {
         snapshot.forEach((doc) => {
           msgs.push(doc.data() as Message);
         });
-        setMessages(msgs);
-        setLoading(false);
+        setResult({ roomId, messages: msgs });
       },
       (err) => {
         console.error("メッセージ監視エラー:", err);
-        setLoading(false);
+        setResult((previous) => previous?.roomId === roomId ? previous : { roomId, messages: [] });
       }
     );
 
@@ -45,6 +38,9 @@ export function useMessages(roomId: string | null) {
   }, [roomId]);
 
   // ターゲット別にフィルタリング
+  const current = result?.roomId === roomId ? result : null;
+  const messages = current?.messages ?? [];
+  const loading = roomId !== null && !current;
   const enemyMessages = messages.filter((m) => m.target === "enemy");
   const godMessages = messages.filter((m) => m.target === "god");
 

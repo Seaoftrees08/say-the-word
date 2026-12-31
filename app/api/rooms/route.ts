@@ -1,5 +1,4 @@
 import { adminDb } from "@/lib/firebase-admin";
-import { generateKillerWord } from "@/lib/genai";
 import type { Room, Player, CreateRoomRequest } from "@/lib/types";
 
 export async function POST(request: Request) {

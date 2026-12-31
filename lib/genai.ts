@@ -2,6 +2,7 @@ import {
   GoogleGenAI,
   HarmCategory,
   HarmBlockThreshold,
+  ThinkingLevel,
   type Chat,
   type Content,
   type SafetySetting,
@@ -9,21 +10,22 @@ import {
 import type { Difficulty } from "@/lib/types";
 
 // ============================================
-// クライアント初期化（Vertex AI モード）
+// クライアント初期化（Gemini API）
 // ============================================
 let ai: GoogleGenAI;
 function getAI() {
   if (!ai) {
-    ai = new GoogleGenAI({
-      vertexai: true,
-      project: process.env.GOOGLE_CLOUD_PROJECT || "dummy-project",
-      location: process.env.GOOGLE_CLOUD_LOCATION || "us-central1",
-    });
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY is required");
+    }
+    ai = new GoogleGenAI({ apiKey, vertexai: false });
   }
   return ai;
 }
 
-const MODEL_NAME = "gemini-2.5-flash-lite";
+const MODEL_NAME = "gemini-helium";
+const thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
 
 // ============================================
 // Safety Settings
@@ -61,8 +63,7 @@ export async function generateEnemyContent(
       systemInstruction,
       safetySettings,
       maxOutputTokens: 512,
-      temperature: 0.9,
-      topP: 0.95,
+      thinkingConfig,
     },
   });
   return response.text?.trim() || "...";
@@ -81,8 +82,7 @@ export function startEnemyChat(
       systemInstruction,
       safetySettings,
       maxOutputTokens: 512,
-      temperature: 0.9,
-      topP: 0.95,
+      thinkingConfig,
     },
     history,
   });
@@ -102,8 +102,7 @@ export async function generateGodContent(
       systemInstruction,
       safetySettings,
       maxOutputTokens: 256,
-      temperature: 0.7,
-      topP: 0.9,
+      thinkingConfig,
     },
   });
   return response.text?.trim() || "...";
@@ -121,8 +120,7 @@ export async function generateKillerWord(difficulty: Difficulty = "normal"): Pro
       systemInstruction: "あなたはゲームのキラーワードを生成するAIです。",
       safetySettings,
       maxOutputTokens: 256,
-      temperature: 0.7,
-      topP: 0.9,
+      thinkingConfig,
       responseMimeType: "application/json",
     },
   });
@@ -134,7 +132,7 @@ export async function generateKillerWord(difficulty: Difficulty = "normal"): Pro
       word: data.word || "ペンギン",
       acceptedWords: Array.isArray(data.acceptedWords) ? data.acceptedWords : [data.word || "ペンギン"]
     };
-  } catch (e) {
+  } catch {
     return { word: "ペンギン", acceptedWords: ["ペンギン", "ぺんぎん", "penguin"] };
   }
 }

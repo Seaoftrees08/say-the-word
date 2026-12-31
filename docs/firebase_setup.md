@@ -1,6 +1,6 @@
-# GCP Firestore / Vertex AI セットアップガイド
+# GCP Firestore / Gemini API セットアップガイド
 
-このプロジェクトでは、データベースとして **Google Cloud Platform (GCP) の Firestore (ネイティブ モード)** を使用し、AI機能として **Vertex AI (Gemini 2.0 Flash-Lite)** を使用します。
+このプロジェクトでは、データベースとして **Google Cloud Platform (GCP) の Firestore (ネイティブ モード)** を使用し、AI機能として **Gemini Helium（思考レベル `LOW`）** を使用します。
 
 以下の手順に従って、GCP プロジェクトおよびデータベースをセットアップしてください。
 
@@ -30,32 +30,27 @@
 
 ## 3. 必要な API の有効化
 
-プロジェクトで Firestore と Vertex AI を使用するために、それぞれの API を有効化します。
+プロジェクトで Firestore API を有効化します。
 
 1. GCP コンソールの **「API とサービス」 > 「有効な API とサービス」** に移動します。
 2. 画面上部の **「API とサービスの有効化」** をクリックします。
 3. 以下の API を検索して有効化します：
    - **Firestore API** (すでに有効化されている場合があります)
-   - **Vertex AI API**
 
 ---
 
 ## 4. サービス アカウントの作成と秘密鍵の生成 (サーバー側)
 
-サーバー側（Next.js の API ルート等）から Firestore や Vertex AI に安全にアクセスするためのサービスアカウントを作成します。
+サーバー側（Next.js の API ルート等）から Firestore にアクセスするためのサービスアカウントを作成します。
 
 ### Step 1: サービスアカウントの作成とロールの付与
 1. GCP コンソールの **「IAM と管理」 > 「サービス アカウント」** に移動します。
 2. **「サービス アカウントを作成」** をクリックします。
 3. サービスアカウント名を入力し（例: `say-the-word-backend`）、**「作成して続行」** をクリックします。
-4. このサービスアカウントに、Next.js バックエンドから Firestore や Vertex AI API を直接呼び出すための以下のロール（権限）を付与します。
-
-   > ⚠️ **検索時の注意**: ロール選択の際、「Vertex AI」などのカテゴリフィルターで絞り込むと、システム用の特殊なロール（`〜サービスエージェント` など）ばかりがリストに表示されてしまいます。**カテゴリで絞り込まず、ロール検索窓（フィルター）に直接以下のロール ID を入力して検索・選択してください。**
+4. このサービスアカウントに、Next.js バックエンドから Firestore にアクセスするための以下のロールを付与します。
 
    - **Cloud Datastore ユーザー** (ロール ID: `roles/datastore.user`)
      - Firestore データベースの読み書きを行うための権限です。
-   - **Agent Platform ユーザー** (ロール ID: `roles/aiplatform.user`、英語名: `Agent Platform User`)
-     - Gemini モデル（Vertex AI）の呼び出しを行うための権限です。※コンソール上では旧称の「Vertex AI ユーザー」ではなく「Agent Platform ユーザー」と表示されます。
 
 5. **「続行」**、**「完了」** の順にクリックします。
 
@@ -115,20 +110,15 @@ GCP コンソールから直接 API キーを取得することも可能です�
 
 ---
 
-## 6. Vertex AI / Google Cloud 環境変数の設定
+## 6. Gemini API キーの設定
 
-Gemini モデルとの通信に必要な GCP 環境変数を `.env` に設定します。
-
-```env
-GOOGLE_CLOUD_PROJECT="GCPのプロジェクトID"
-GOOGLE_CLOUD_LOCATION="us-central1" (または apac など、Vertex AI がサポートするリージョン)
-```
-
-ローカル環境でサービスアカウントキーの JSON ファイルを直接指定してテストする場合は、以下の変数も有効にできます（オプション）：
+[Google AI Studio](https://aistudio.google.com/apikey) で、Gemini Helium を利用できるプロジェクトの API キーを発行し、`.env` に設定します。
 
 ```env
-# GOOGLE_APPLICATION_CREDENTIALS="C:/path/to/downloaded-key.json"
+GEMINI_API_KEY="AI Studio で発行した API キー"
 ```
+
+`GEMINI_API_KEY` はサーバー側で使用します。Cloud Run では Secret Manager のシークレットを環境変数として参照します。
 
 ---
 
@@ -182,9 +172,9 @@ service cloud.firestore {
 
 - [ ] GCP プロジェクトが作成されている
 - [ ] Firestore が **「ネイティブ モード」** で有効化されている
-- [ ] GCP で **Vertex AI API** が有効化されている
+- [ ] AI Studio で発行した **`GEMINI_API_KEY`** が設定されている
 - [ ] クライアント用環境変数（`NEXT_PUBLIC_FIREBASE_`）が `.env` に設定されている
-- [ ] IAM でサービスアカウントが作成され、**「Cloud Datastore ユーザー」** および **「Agent Platform ユーザー」** ロールが付与されている
+- [ ] IAM でサービスアカウントが作成され、**「Cloud Datastore ユーザー」** ロールが付与されている
 - [ ] サービスアカウントから JSON 秘密鍵が生成され、サーバー用環境変数（`FIREBASE_`）が `.env` に設定されている
 - [ ] Firestore の `rooms` コレクションに対して `expireAt` フィールドを使用した **TTL ポリシー** が設定されている
 

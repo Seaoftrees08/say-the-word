@@ -1,18 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trophy, Skull, ArrowRight, Home, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 interface GameResultProps {
   won: boolean;
-  killerWord?: string;
   roomId: string;
 }
 
-export default function GameResult({ won, killerWord, roomId }: GameResultProps) {
+export default function GameResult({ won, roomId }: GameResultProps) {
   const [isResetting, setIsResetting] = useState(false);
+  const [result, setResult] = useState<{ killerWord?: string } | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadResult() {
+      let gameResult: { killerWord?: string } = {};
+      try {
+        const response = await fetch(`/api/rooms/${roomId}/result`, { signal: controller.signal });
+        if (response.ok) gameResult = await response.json();
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("キラーワード取得エラー:", error);
+      }
+      if (!controller.signal.aborted) setResult(gameResult);
+    }
+
+    void loadResult();
+    return () => controller.abort();
+  }, [roomId]);
 
   const handleCleanup = async () => {
     try {
@@ -37,6 +55,9 @@ export default function GameResult({ won, killerWord, roomId }: GameResultProps)
     await handleCleanup();
     router.push("/");
   };
+
+  if (!result) return null;
+  const { killerWord } = result;
 
   return (
     <div className="game-result-overlay">

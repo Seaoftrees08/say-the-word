@@ -15,7 +15,7 @@ GCP コンソール（[Google Cloud Console](https://console.cloud.google.com/)�
 1. **Cloud Run API**
 2. **Cloud Build API**
 3. **Artifact Registry API** (コンテナイメージの保存先として推奨)
-4. **Vertex AI API** (AI機能の利用に必須)
+4. **Secret Manager API**（Gemini API キーの保管用）
 
 ### 2.2 Artifact Registry リポジトリの作成
 Cloud Build でビルドしたコンテナイメージを保存するためのリポジトリを作成します。
@@ -119,17 +119,11 @@ Cloud Build が Cloud Run へのデプロイを行えるようにするため、
    - **Artifact Registry 書き込み** (`roles/artifactregistry.writer`)
    - **ログ書き込み** (`roles/logging.logWriter`) ※Cloud Build の実行ログを出力するために必要です
 
-## 6. サービスアカウントの権限設定（Cloud Run / Vertex AI用）
-Cloud Run 上で動くアプリケーションが Vertex AI を利用してキラーワードやヒントを生成できるようにするため、Cloud Run の実行サービスアカウントに権限を付与します。
+## 6. Gemini API キーの保管
 
-1. GCP コンソールの「IAM と管理」>「IAM」に移動します。
-2. Cloud Run が使用しているサービスアカウント（デフォルトでは `[PROJECT_NUMBER]-compute@developer.gserviceaccount.com`）の「プリンシパルを編集」をクリックします。
-3. ロールの選択画面で、検索バーに直接 **`roles/aiplatform.user`** と入力して検索します。
-   （※現在のGCPの表示名では「Vertex AI ユーザー」や「Agent Platform User」などと表示される場合がありますが、IDが `roles/aiplatform.user` のものを選択してください）
-   
-> [!NOTE]
-> `roles/aiplatform.user` が検索しても出てこない場合は、対象のGoogle Cloudプロジェクトで **「Vertex AI API」が有効化されていない** ことが原因です。
-> GCPコンソールの検索バーで「Vertex AI API」と検索し、「有効にする」をクリックしてから再度お試しください。
+1. [Google AI Studio](https://aistudio.google.com/apikey) で Gemini Helium を利用できるプロジェクトの API キーを発行します。
+2. Cloud Run と同じ Google Cloud プロジェクトの Secret Manager に、API キーを値として保存します。
+3. Cloud Run の実行サービスアカウント（`_SERVICE_ACCOUNT` で指定）に、そのシークレットの **Secret Manager のシークレット アクセサー**（`roles/secretmanager.secretAccessor`）を付与します。[Cloud Run のシークレット設定](https://docs.cloud.google.com/run/docs/configuring/services/secrets)を参照してください。
 
 ## 7. Cloud Run の環境変数とアクセス権限の設定
 
@@ -137,7 +131,7 @@ Cloud Build によって初回デプロイが完了した時点では、Cloud Ru
 
 以下の手順で設定を行ってください。
 
-### 6.1 環境変数の設定
+### 7.1 環境変数の設定
 1. GCP コンソールの「Cloud Run」に移動し、デプロイされたサービス（例: `say-the-word`）をクリックします。
 2. 画面上部の **「新しいリビジョンの編集とデプロイ」** をクリックします。
 3. **「コンテナ、ボリューム、ネットワーキング、セキュリティ」** タブを展開し、**「変数とシークレット」** タブを選択します。
@@ -148,12 +142,11 @@ Cloud Build によって初回デプロイが完了した時点では、Cloud Ru
    - `FIREBASE_PROJECT_ID`
    - `FIREBASE_CLIENT_EMAIL`
    - `FIREBASE_PRIVATE_KEY` （※改行 `\n` がそのまま1行の文字列として入るようにコピペしてください）
-   - `GOOGLE_CLOUD_PROJECT`
-   - `GOOGLE_CLOUD_LOCATION`
-5. すべて入力したら、画面下部の **「デプロイ」** をクリックします。
+5. **「シークレットを参照」** から API キーのシークレットとバージョンを選び、環境変数 `GEMINI_API_KEY` に割り当てます。
+6. すべて入力したら、画面下部の **「デプロイ」** をクリックします。
    （※次回以降、GitHub にプッシュして Cloud Build が自動デプロイを行う際も、これらの環境変数は引き継がれます）
 
-### 6.2 パブリックアクセス（未認証の呼び出し）の許可
+### 7.2 パブリックアクセス（未認証の呼び出し）の許可
 Webブラウザから誰でもゲームにアクセスできるようにするため、アクセス権限を変更します。
 1. Cloud Run のサービス詳細画面（`say-the-word`）の上部タブから **「セキュリティ」** を選択します。
 2. **「認証」** の項目で、**「未認証の呼び出しを許可」** を選択します。（※これを設定しないとアクセス時に `Error: Forbidden` になります）

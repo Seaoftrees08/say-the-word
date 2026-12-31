@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, use } from "react";
+import { useState, useSyncExternalStore, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
 import {
   Copy,
@@ -10,13 +10,13 @@ import {
   Swords,
   Sparkles,
   Shield,
-  Zap,
   Flag,
   Loader2,
 } from "lucide-react";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { useMessages } from "@/lib/hooks/useMessages";
 import { useHintRecovery } from "@/lib/hooks/useHintRecovery";
+import type { Difficulty, RoomPublic } from "@/lib/types";
 import ChatPanel from "@/app/components/ChatPanel";
 import Timer from "@/app/components/Timer";
 import HintCounter from "@/app/components/HintCounter";
@@ -29,6 +29,20 @@ interface PlayerInfo {
   nickname: string;
 }
 
+interface LobbySettings {
+  timeLimitSeconds: number;
+  settingN: number;
+  settingM: number;
+  settingO: number;
+  settingUnlimited: boolean;
+  settingDifficulty: Difficulty;
+}
+
+function subscribeToPlayerStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 export default function RoomPage({
   params,
 }: {
@@ -38,82 +52,32 @@ export default function RoomPage({
   const router = useRouter();
   const { room, loading: roomLoading, error: roomError } = useRoom(roomId);
   const { enemyMessages, godMessages } = useMessages(roomId);
-  const { availableHints, nextRecoveryIn } = useHintRecovery(room);
+  const { availableHints, nextRecoveryIn, isUnlimitedMode } = useHintRecovery(room);
 
-  const [playerInfo, setPlayerInfo] = useState<PlayerInfo | null>(null);
-  const [showNicknameModal, setShowNicknameModal] = useState(false);
+  const storedPlayer = useSyncExternalStore(
+    subscribeToPlayerStorage,
+    () => localStorage.getItem(`player_${roomId}`),
+    () => undefined,
+  );
+  const playerInfo: PlayerInfo | null = storedPlayer ? JSON.parse(storedPlayer) : null;
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<"enemy" | "god">("enemy");
-  const [showResult, setShowResult] = useState(false);
-  const [killerWord, setKillerWord] = useState<string | null>(null);
   const [startingGame, setStartingGame] = useState(false);
 
   // ルーム設定（ロビー用）
-  const [timeLimitSeconds, setTimeLimitSeconds] = useState(300);
-  const [settingN, setSettingN] = useState(10);
-  const [settingM, setSettingM] = useState(60);
-  const [settingO, setSettingO] = useState(3);
-  const [settingUnlimited, setSettingUnlimited] = useState(false);
-  const [settingDifficulty, setSettingDifficulty] = useState<"easy" | "normal" | "hard" | "expert" | "ultimate">("normal");
-  const [isUnlimitedMode, setIsUnlimitedMode] = useState(false);
+  const [draft, setDraft] = useState<{ room: RoomPublic; settings: LobbySettings } | null>(null);
+  const lobbySettings: LobbySettings = draft && draft.room === room ? draft.settings : {
+    timeLimitSeconds: room?.timeLimitSeconds ?? 300,
+    settingN: room?.settings.n ?? 10,
+    settingM: room?.settings.m ?? 60,
+    settingO: room?.settings.o ?? 3,
+    settingUnlimited: room?.settings.unlimitedLastMinute ?? false,
+    settingDifficulty: room?.settings.difficulty ?? "normal",
+  };
+  const { timeLimitSeconds, settingN, settingM, settingO, settingUnlimited, settingDifficulty } = lobbySettings;
 
-  // localStorageからプレイヤー情報取得
-  useEffect(() => {
-    const stored = localStorage.getItem(`player_${roomId}`);
-    if (stored) {
-      setPlayerInfo(JSON.parse(stored));
-    } else {
-      setShowNicknameModal(true);
-    }
-  }, [roomId]);
-
-  // ルーム設定をUIに反映
-  useEffect(() => {
-    if (room) {
-      setTimeLimitSeconds(room.timeLimitSeconds);
-      setSettingN(room.settings.n);
-      setSettingM(room.settings.m);
-      setSettingO(room.settings.o);
-      setSettingUnlimited(room.settings.unlimitedLastMinute ?? false);
-      setSettingDifficulty(room.settings.difficulty ?? "normal");
-    }
-  }, [room]);
-
-  // 無制限モード（残り60秒以下）の判定
-  useEffect(() => {
-    if (room?.status === "playing" && room?.endTime && room?.settings?.unlimitedLastMinute) {
-      const checkUnlimited = () => {
-        const remaining = Math.max(0, Math.floor((room.endTime! - Date.now()) / 1000));
-        setIsUnlimitedMode(remaining <= 60);
-      };
-      checkUnlimited();
-      const interval = setInterval(checkUnlimited, 1000);
-      return () => clearInterval(interval);
-    } else {
-      setIsUnlimitedMode(false);
-    }
-  }, [room?.status, room?.endTime, room?.settings?.unlimitedLastMinute]);
-
-  // ゲーム終了検出
-  useEffect(() => {
-    if (room?.status === "finished") {
-      // キラーワードを取得してから結果表示
-      fetchKillerWord().finally(() => {
-        setShowResult(true);
-      });
-    }
-  }, [room?.status]);
-
-  const fetchKillerWord = async () => {
-    try {
-      const res = await fetch(`/api/rooms/${roomId}/result`);
-      if (res.ok) {
-        const data = await res.json();
-        setKillerWord(data.killerWord);
-      }
-    } catch (e) {
-      console.error("キラーワード取得エラー:", e);
-    }
+  const updateLobbySettings = (updates: Partial<LobbySettings>) => {
+    if (room) setDraft({ room, settings: { ...lobbySettings, ...updates } });
   };
 
   // ニックネームモーダル参加処理
@@ -132,8 +96,7 @@ export default function RoomPage({
     const data = await res.json();
     const info: PlayerInfo = { playerId: data.playerId, nickname };
     localStorage.setItem(`player_${roomId}`, JSON.stringify(info));
-    setPlayerInfo(info);
-    setShowNicknameModal(false);
+    window.dispatchEvent(new Event("storage"));
   };
 
   // ルームIDコピー
@@ -171,7 +134,7 @@ export default function RoomPage({
 
       if (!res.ok) {
         const data = await res.json();
-        alert((data.error || "ゲーム開始に失敗しました") + (data.details ? `\n詳細: ${data.details}` : ""));
+        alert(data.error || "ゲーム開始に失敗しました");
       }
     } catch (err) {
       console.error(err);
@@ -278,7 +241,7 @@ export default function RoomPage({
   // ============================================
   // ローディング
   // ============================================
-  if (roomLoading || !room) {
+  if (roomLoading || (!room && !roomError) || storedPlayer === undefined) {
     return (
       <div className="loading-screen">
         <div className="loading-spinner" />
@@ -287,7 +250,7 @@ export default function RoomPage({
     );
   }
 
-  if (roomError) {
+  if (!room || roomError) {
     return (
       <div className="loading-screen">
         <p className="text-red-400">{roomError}</p>
@@ -303,7 +266,7 @@ export default function RoomPage({
   }
 
   // ニックネーム入力モーダル
-  if (showNicknameModal) {
+  if (!playerInfo) {
     return (
       <NicknameModal
         onSubmit={handleJoin}
@@ -365,7 +328,7 @@ export default function RoomPage({
                   type="number"
                   value={timeLimitSeconds}
                   onChange={(e) =>
-                    setTimeLimitSeconds(Math.max(60, parseInt(e.target.value) || 60))
+                    updateLobbySettings({ timeLimitSeconds: Math.max(60, parseInt(e.target.value) || 60) })
                   }
                   disabled={!isHost}
                   className="setting-input"
@@ -379,7 +342,7 @@ export default function RoomPage({
                   type="number"
                   value={settingN}
                   onChange={(e) =>
-                    setSettingN(Math.max(0, parseInt(e.target.value) || 0))
+                    updateLobbySettings({ settingN: Math.max(0, parseInt(e.target.value) || 0) })
                   }
                   disabled={!isHost}
                   className="setting-input"
@@ -393,7 +356,7 @@ export default function RoomPage({
                   type="number"
                   value={settingM}
                   onChange={(e) =>
-                    setSettingM(Math.max(10, parseInt(e.target.value) || 10))
+                    updateLobbySettings({ settingM: Math.max(10, parseInt(e.target.value) || 10) })
                   }
                   disabled={!isHost}
                   className="setting-input"
@@ -407,7 +370,7 @@ export default function RoomPage({
                   type="number"
                   value={settingO}
                   onChange={(e) =>
-                    setSettingO(Math.max(1, parseInt(e.target.value) || 1))
+                    updateLobbySettings({ settingO: Math.max(1, parseInt(e.target.value) || 1) })
                   }
                   disabled={!isHost}
                   className="setting-input"
@@ -419,7 +382,7 @@ export default function RoomPage({
                 <label className="setting-label">難易度</label>
                 <select
                   value={settingDifficulty}
-                  onChange={(e) => setSettingDifficulty(e.target.value as any)}
+                  onChange={(e) => updateLobbySettings({ settingDifficulty: e.target.value as Difficulty })}
                   disabled={!isHost}
                   className="setting-input cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23a1a1aa%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:1em_1em] bg-[right_0.5rem_center] bg-no-repeat"
                 >
@@ -435,7 +398,7 @@ export default function RoomPage({
                 <input
                   type="checkbox"
                   checked={settingUnlimited}
-                  onChange={(e) => setSettingUnlimited(e.target.checked)}
+                  onChange={(e) => updateLobbySettings({ settingUnlimited: e.target.checked })}
                   disabled={!isHost}
                   className="w-5 h-5 rounded border-zinc-700 bg-zinc-800 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-zinc-900"
                   style={{ cursor: isHost ? "pointer" : "not-allowed" }}
@@ -579,10 +542,10 @@ export default function RoomPage({
         </div>
 
         {/* 結果画面 */}
-        {showResult && room.status === "finished" && (
+        {room.status === "finished" && (
           <GameResult
+            key={roomId}
             won={room.won}
-            killerWord={killerWord || undefined}
             roomId={roomId}
           />
         )}
