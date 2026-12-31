@@ -149,7 +149,7 @@ Cloud Build によって初回デプロイが完了した時点では、Cloud Ru
    - `FIREBASE_CLIENT_EMAIL`
    - `FIREBASE_PRIVATE_KEY` （※改行 `\n` がそのまま1行の文字列として入るようにコピペしてください）
    - `GOOGLE_CLOUD_PROJECT`
-   - `GOOGLE_CLOUD_LOCATION`
+   - `GEMINI_LOCATION`（任意。省略時は `global`。米国マルチリージョンを使う場合は `us`）
 5. すべて入力したら、画面下部の **「デプロイ」** をクリックします。
    （※次回以降、GitHub にプッシュして Cloud Build が自動デプロイを行う際も、これらの環境変数は引き継がれます）
 

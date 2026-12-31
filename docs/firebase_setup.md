@@ -1,6 +1,6 @@
 # GCP Firestore / Vertex AI セットアップガイド
 
-このプロジェクトでは、データベースとして **Google Cloud Platform (GCP) の Firestore (ネイティブ モード)** を使用し、AI機能として **Vertex AI (Gemini 2.0 Flash-Lite)** を使用します。
+このプロジェクトでは、データベースとして **Google Cloud Platform (GCP) の Firestore (ネイティブ モード)** を使用し、AI機能として **Gemini Helium（思考レベル `LOW`）** を使用します。
 
 以下の手順に従って、GCP プロジェクトおよびデータベースをセットアップしてください。
 
@@ -121,8 +121,10 @@ Gemini モデルとの通信に必要な GCP 環境変数を `.env` に設定し
 
 ```env
 GOOGLE_CLOUD_PROJECT="GCPのプロジェクトID"
-GOOGLE_CLOUD_LOCATION="us-central1" (または apac など、Vertex AI がサポートするリージョン)
+GEMINI_LOCATION="global"
 ```
+
+`GEMINI_LOCATION` は省略できます。米国マルチリージョンを利用する場合は `us` を指定してください。Gemini Helium を利用できる Google Cloud プロジェクトが必要です。[Gemini Helium の利用条件](https://docs.cloud.google.com/gemini/platform/models/gemini/helium)を参照してください。
 
 ローカル環境でサービスアカウントキーの JSON ファイルを直接指定してテストする場合は、以下の変数も有効にできます（オプション）：
 
